@@ -4,6 +4,7 @@
 @import "./features.css";
 @import "./motion.css";
 @import "./responsive.css";
+@import "./assistant.css";
 @source "../../public/**/*.html";
 @source "../../public/assets/js/**/*.js";
 

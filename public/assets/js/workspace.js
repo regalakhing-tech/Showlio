@@ -10,6 +10,7 @@ import { projectViewMarkup, actionsMarkup, commentsMarkup } from './workspace-pr
 import { renderPortfolio, renderSaved } from './workspace-library.js';
 import { creatorMarkup } from './workspace-creator.js';
 import { createMessagesState, renderMessages, updateMessages, scrollToLatest, peopleMarkup, mergeThread, threadDiffers, LIKE } from './workspace-messages.js';
+import { assistantLink } from './assistant-links.js';
 
 const stop = () => new Promise(() => {}); // Never settles: halts this module while the browser leaves or shows an error.
 // Talks to the PHP API with the HttpOnly session cookie. A lost session goes back to sign-in.
@@ -621,6 +622,29 @@ state.page=['explore','notifications','messages','settings'].includes(location.h
 document.body.classList.add('ws-booting');
 render();
 if (!feed.ok) notify(`Community projects didn’t load: ${errorOf(feed.data)}`);
+// Recommendation links also work for records outside the initial feed window.
+async function openAssistantLink() {
+  const target = assistantLink(location.search);
+  if (!target) return;
+  const url = new URL(location.href);
+  for (const key of ['creator', 'project', 'u']) url.searchParams.delete(key);
+  history.replaceState(null, '', url.pathname + url.search + url.hash);
+  const { ok, data } = await api(`portfolio?u=${encodeURIComponent(target.username)}`);
+  if (!ok || !data.profile || (target.type === 'creator' && data.profile.id !== target.id)) {
+    notify('This recommendation is no longer available. Try asking for another match.');
+    return;
+  }
+  const profile = data.profile;
+  portfolios.set(profile.username, data);
+  addPeople([{ ...profile, role: profile.headline || `@${profile.username}`, real: true }]);
+  for (const project of data.projects ?? []) {
+    if (!state.projects.some(existing => existing.id === project.id)) state.projects.push({ ...project, creator: profile.id, image: project.images?.[0] || '/assets/images/workspace-content.webp', owner: profile.username === state.profile.username, real: true, draft: false });
+  }
+  if (target.type === 'creator') await showPerson(profile.username === state.profile.username ? 'self' : profile.id, false);
+  else if (state.projects.some(project => project.id === target.id && project.creator === profile.id)) showProject(target.id);
+  else notify('This project is no longer public. Try asking for another match.');
+}
+openAssistantLink();
 pollMessages();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMessages(); });
 setTimeout(()=>document.body.classList.remove('ws-booting'),1800);

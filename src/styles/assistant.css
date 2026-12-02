@@ -1,0 +1,111 @@
+/* Shared, deliberately isolated from the landing and workspace controls. */
+.assistant { --assistant-blue: #373cff; --assistant-ink: #161b43; --assistant-muted: #6c7390; --assistant-edge: #e9ecf5; --assistant-viewport-height: 100dvh; --assistant-keyboard-offset: 0px; position: relative; z-index: 70; color: var(--assistant-ink); font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.5; text-align: left; }
+.assistant *, .assistant *::before, .assistant *::after { box-sizing: border-box; }
+.assistant [hidden] { display: none !important; }
+.assistant button, .assistant textarea { margin: 0; border: 0; border-radius: 0; font: inherit; letter-spacing: normal; text-transform: none; }
+.assistant button { display: inline-flex; align-items: center; justify-content: center; padding: 0; color: inherit; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.assistant button:disabled { cursor: default; }
+.assistant button:focus-visible, .assistant a:focus-visible, .assistant textarea:focus-visible, .assistant [tabindex]:focus-visible { outline: 3px solid #8b91ff; outline-offset: 3px; }
+.assistant p, .assistant h2, .assistant h3, .assistant ul { margin: 0; padding: 0; }
+.assistant-icon { display: block; flex-shrink: 0; width: 20px; height: 20px; }
+.assistant-launcher { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); gap: 10px; height: 52px; padding: 0 19px !important; border: 1px solid #ffffff38 !important; border-radius: 17px !important; background: var(--assistant-blue) !important; color: #fff !important; font-size: 13px !important; font-weight: 600 !important; box-shadow: 0 8px 22px #3038c42b, inset 0 1px 0 #ffffff20; transition: transform .2s, background .2s, box-shadow .2s; }
+.assistant--landing .assistant-launcher { right: max(90px, calc(env(safe-area-inset-right) + 66px)); }
+.assistant-launcher:hover { background: #292fdf !important; transform: translateY(-2px); box-shadow: 0 12px 26px #3038c43b; }
+.assistant-launcher:active { transform: translateY(0); }
+.assistant-launcher .assistant-icon { width: 23px; height: 23px; }
+.assistant-panel { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(90px, calc(env(safe-area-inset-bottom) + 66px)); display: flex; flex-direction: column; width: 390px; height: min(594px, calc(var(--assistant-viewport-height) - 116px)); min-height: 300px; overflow: hidden; border: 1px solid #e2e7f2; border-radius: 23px; background: #fff; box-shadow: 0 24px 80px -20px #10184d36, 0 4px 18px #1c255b0a; animation: assistant-enter .22s cubic-bezier(.2,.8,.2,1) both; transform-origin: bottom right; }
+.assistant-header { display: flex; flex-shrink: 0; align-items: center; gap: 10px; min-height: 80px; padding: 17px 15px 17px 20px; border-bottom: 1px solid var(--assistant-edge); }
+.assistant-brand-mark { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border: 1px solid #eaebff; border-radius: 12px; background: #f2f3ff; color: var(--assistant-blue); }
+.assistant-brand-mark .assistant-icon { width: 22px; height: 22px; }
+.assistant-heading { flex: 1; min-width: 0; }
+.assistant-heading h2 { font-size: 13px; line-height: 1.5; font-weight: 700; letter-spacing: -.2px; }
+.assistant-heading h2:focus { outline: none; }
+.assistant-heading p { margin-top: 1px; color: var(--assistant-muted); font-size: 10px; line-height: 1.5; }
+.assistant .assistant-icon-button { flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; color: #77809b; transition: color .15s, background .15s; }
+.assistant .assistant-icon-button:hover { background: #f0f2fb; color: var(--assistant-blue); }
+.assistant .assistant-icon-button:disabled { opacity: .35; }
+.assistant .assistant-icon-button:disabled:hover { background: transparent; color: #77809b; }
+.assistant-new { margin-right: -6px !important; }
+.assistant-icon-button .assistant-icon { width: 18px; height: 18px; }
+.assistant-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 24px 20px; scrollbar-width: thin; scrollbar-color: #dce0f1 transparent; }
+.assistant-welcome { padding: 10px 1px 0; }
+.assistant-welcome-mark { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 20px; border: 1px solid #e5e8ff; border-radius: 16px; background: #f7f8ff; color: var(--assistant-blue); box-shadow: 0 5px 10px -8px #373cff50; }
+.assistant-welcome-mark .assistant-icon { width: 26px; height: 26px; }
+.assistant .assistant-eyebrow { margin-bottom: 7px; font-size: 9px; font-weight: 650; letter-spacing: 1.3px; color: #858ca7; }
+.assistant-welcome h3 { font-size: 22px; line-height: 1.3; font-weight: 650; letter-spacing: -.7px; }
+.assistant .assistant-intro { max-width: 305px; margin-top: 10px; color: var(--assistant-muted); font-size: 12px; line-height: 1.7; }
+.assistant-suggestions { display: flex; flex-direction: column; gap: 0; margin-top: 24px; border-top: 1px solid var(--assistant-edge); }
+.assistant .assistant-suggestions button { justify-content: space-between; gap: 14px; width: 100%; min-height: 45px; padding: 10px 2px; border-bottom: 1px solid var(--assistant-edge); color: #454e77; font-size: 11px; text-align: left; line-height: 1.5; transition: color .15s, padding .2s; }
+.assistant-suggestions button:hover { padding-inline: 7px; color: var(--assistant-blue); }
+.assistant-suggestions button .assistant-icon { width: 15px; height: 15px; color: #8b91bd; }
+.assistant-log { display: flex; flex-direction: column; gap: 23px; outline-offset: 6px !important; }
+.assistant-log:empty { display: none; }
+.assistant-message { max-width: 100%; animation: assistant-message-enter .18s ease-out both; }
+.assistant .assistant-message-label { margin-bottom: 6px; color: var(--assistant-muted); font-size: 10px; font-weight: 600; }
+.assistant .assistant-message-text { color: #3f486c; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-message--user { align-self: flex-end; max-width: 92%; }
+.assistant-message--user .assistant-message-label { text-align: right; }
+.assistant-message--user .assistant-message-text { padding: 10px 14px; border: 1px solid #e6e9fe; border-radius: 15px 15px 4px 15px; background: #f0f2ff; color: #303c83; }
+.assistant-message--user.is-failed .assistant-message-text { border-style: dashed; }
+.assistant-sources { list-style: none; margin-top: 14px !important; border-top: 1px solid var(--assistant-edge); }
+.assistant-sources li { margin: 0; padding: 0; border-bottom: 1px solid var(--assistant-edge); }
+.assistant-sources a { display: flex; align-items: center; gap: 10px; padding: 12px 0; color: var(--assistant-ink); text-decoration: none; transition: background .15s; }
+.assistant-sources a:hover { background: #f8f9ff; }
+.assistant-source-icon { display: grid; flex-shrink: 0; place-items: center; width: 33px; height: 35px; border-radius: 10px; background: #f2f4ff; color: #656dca; }
+.assistant-source-icon .assistant-icon { width: 17px; height: 17px; }
+.assistant-source-copy { flex: 1; min-width: 0; }
+.assistant-source-copy strong { display: block; color: #454c7c; font-size: 11px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.assistant-source-copy > span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 2px; color: var(--assistant-muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.assistant-source-arrow .assistant-icon { width: 15px; height: 15px; color: #8990b5; }
+.assistant-loading { display: flex; align-items: center; gap: 9px; margin-top: 24px; color: #858ca7; font-size: 10px; }
+.assistant-loading-mark { color: var(--assistant-blue); }
+.assistant-loading-mark .assistant-icon { width: 16px; height: 16px; }
+.assistant-dots { display: flex; align-items: center; gap: 3px; }
+.assistant-dots i { width: 4px; height: 4px; border-radius: 50%; background: #8f96d0; animation: assistant-dot 1.2s ease-in-out infinite; }
+.assistant-dots i:nth-child(2) { animation-delay: .15s; }
+.assistant-dots i:nth-child(3) { animation-delay: .3s; }
+.assistant-error { flex-shrink: 0; margin: 0 16px 12px; padding: 11px 13px; border: 1px solid #efdcd2; border-radius: 12px; background: #fffbf8; }
+.assistant-error p { color: #8a5c46; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.assistant .assistant-retry { justify-content: flex-start; gap: 5px; min-height: 28px; margin-top: 3px; color: #6f4934; font-size: 11px; font-weight: 600; }
+.assistant-retry .assistant-icon { width: 13px; height: 13px; }
+.assistant-form { flex-shrink: 0; padding: 0 16px 13px; }
+.assistant-composer { display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 13px; border: 1px solid #e2e6f1; border-radius: 15px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.assistant-composer:focus-within { border-color: #a1a5ff; box-shadow: 0 0 0 3px #373cff08; }
+.assistant textarea { display: block; flex: 1; min-width: 0; min-height: 35px; max-height: 112px; padding: 7px 0; resize: none; outline: none !important; background: transparent; color: #363f67; font-size: 12px; line-height: 1.75; box-shadow: none; scrollbar-width: thin; }
+.assistant textarea::placeholder { color: #9299ae; opacity: 1; }
+.assistant .assistant-send { flex-shrink: 0; width: 35px; height: 35px; border-radius: 11px; background: var(--assistant-blue); color: #fff; transition: background .15s, opacity .15s; }
+.assistant-send:hover { background: #292fe0; }
+.assistant-send:disabled { opacity: .35; }
+.assistant-send .assistant-icon { width: 18px; height: 18px; }
+.assistant-send.is-stopping .assistant-icon { width: 15px; height: 15px; }
+.assistant-composer-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; padding: 7px 2px 0; color: #9298ad; font-size: 9px; line-height: 1.4; }
+.assistant-composer-meta > span:last-child { flex-shrink: 0; }
+.assistant-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0 !important; margin: -1px !important; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0 !important; }
+@keyframes assistant-enter { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes assistant-message-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes assistant-dot { 0%, 65%, 100% { opacity: .4; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
+@media (max-width: 600px) {
+  .assistant-launcher { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); height: 48px; padding-inline: 15px !important; border-radius: 15px !important; font-size: 12px !important; }
+  .assistant--landing .assistant-launcher { right: max(78px, calc(env(safe-area-inset-right) + 62px)); }
+  .assistant.is-open .assistant-launcher { visibility: hidden; }
+  .assistant-panel { right: 0; bottom: var(--assistant-keyboard-offset); width: 100%; height: min(650px, calc(var(--assistant-viewport-height) - 12px)); min-height: 0; max-height: calc(var(--assistant-viewport-height) - 12px); border-right: 0; border-bottom: 0; border-left: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 60px #10184d26; transform-origin: bottom center; }
+  .assistant-header { min-height: 76px; padding-top: 16px; padding-bottom: 15px; }
+  .assistant-scroll { padding: 22px 22px 26px; }
+  .assistant-welcome { padding-top: 12px; }
+  .assistant-welcome h3 { font-size: 24px; }
+  .assistant .assistant-intro { font-size: 13px; }
+  .assistant .assistant-suggestions button { min-height: 49px; font-size: 12px; }
+  .assistant .assistant-message-text { font-size: 13px; }
+  .assistant .assistant-icon-button { width: 38px; height: 38px; }
+  .assistant-form { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .assistant textarea { font-size: 16px; min-height: 38px; line-height: 1.5; }
+  .assistant .assistant-send { width: 38px; height: 38px; }
+  .assistant-composer-meta { font-size: 9px; padding-top: 8px; }
+}
+@media (max-height: 520px) and (min-width: 601px) {
+  .assistant-panel { height: calc(var(--assistant-viewport-height) - 32px); min-height: 0; bottom: 16px; }
+  .assistant.is-open .assistant-launcher { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant *, .assistant *::before, .assistant *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

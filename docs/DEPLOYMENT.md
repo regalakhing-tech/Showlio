@@ -69,7 +69,7 @@ The health check requires no external services; sign-in does. Configure names fr
 - `SUPABASE_SECRET_KEY` (`sb_secret_…`, Supabase Dashboard → Project Settings → API Keys). Server-only, used for rate limits and creating accounts and email codes; without it every `/api/auth` route answers 503.
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` and `MAIL_FROM_NAME` for PHPMailer code emails.
 - `SITE_URL` for the production address used in email templates.
-- `GEMINI_API_KEY` for the future server-side AI feature
+- `GEMINI_API_KEY` (server-only secret) and `GEMINI_MODEL=gemini-3.5-flash-lite` for the assistant on the landing page and signed-in workspace. Workspace recommendations retrieve public, discoverable creators and published projects through the caller's existing permissions; no vector index is required. Never use a client-prefixed variable name for the key.
 
 Use the caller's access token and RLS for ordinary Supabase CRUD. The secret key stays on the server for rate limits and Supabase Auth administration. Existing accounts, including unconfirmed signups, must sign in, resend their code or reset their password; repeating signup cannot replace their password. The workflow does not run SQL or change your Supabase project. Redeploy when environment configuration changes.
 

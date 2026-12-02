@@ -7,6 +7,10 @@ return [
     'name' => 'Showlio',
     'environment' => getenv('APP_ENV') ?: 'production',
     'url' => getenv('APP_URL') ?: 'http://127.0.0.1:8000',
+    'gemini' => [
+        'key' => getenv('GEMINI_API_KEY') ?: '',
+        'model' => getenv('GEMINI_MODEL') ?: 'gemini-3.5-flash-lite',
+    ],
     'supabase' => [
         'url' => getenv('SUPABASE_URL') ?: '',
         'publishable_key' => getenv('SUPABASE_PUBLISHABLE_KEY') ?: (getenv('SUPABASE_ANON_KEY') ?: ''),

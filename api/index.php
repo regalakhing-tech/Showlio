@@ -11,6 +11,7 @@ $mail = $app['mail'];
 
 $routes = [
     '/api/health' => ['GET' => fn () => json_response(health_response($app))],
+    '/api/chat' => ['POST' => fn () => chat_respond($app)],
     '/api/auth/session' => ['GET' => fn () => auth_session($supabase)],
     '/api/auth/sign-in' => ['POST' => fn () => auth_sign_in($supabase)],
     '/api/auth/sign-up' => ['POST' => fn () => auth_sign_up($supabase, $mail)],

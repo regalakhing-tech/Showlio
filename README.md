@@ -12,6 +12,7 @@ The page includes the reference's layered hero, creator discovery, AI writing pa
 - Project likes and bookmarks are stored in the current browser only.
 - Signup builds a temporary local profile preview; it does not create an account or publish data.
 - The AI panel shows editable example copy, with writing-mode choices and copying. It does not call Gemini.
+- The floating Showlio Assistant uses Gemini on the server for product help. In the signed-in workspace it retrieves current public creators and projects to give recommendations with source links. Configure `GEMINI_API_KEY` and `GEMINI_MODEL` locally and in Vercel; credentials stay on the server. Chat is limited to 10 questions per guest IP, or 25 per account and 40 per IP, per 15 minutes. Live retrieval currently ranks the latest 150 public profiles and 150 published projects, rather than an exhaustive catalog.
 - Statistics, profiles, projects and stories are marked as illustrative preview content.
 
 Generated web images are in `public/assets/images/`; [asset prompts](docs/ASSET_PROMPTS.md) document their provenance. Raw generated PNGs are preserved locally in the ignored `output/imagegen/originals/` folder. Inter is self-hosted with its open-source license under `public/assets/fonts/`.
