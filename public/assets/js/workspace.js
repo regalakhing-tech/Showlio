@@ -289,16 +289,43 @@ function previewProfile(profile) {
 // (skills, links, projects, totals) from their portfolio. Each open asks again, so
 // follows, edits and new projects show up.
 const portfolios = new Map(); // username → /api/portfolio answer, or null when it failed
+// One request per creator at a time: hovering a card starts it, so a click usually finds it done.
+const portfolioRequests = new Map();
+function loadPortfolio(username) {
+  if (!portfolioRequests.has(username)) {
+    const request = api(`portfolio?u=${encodeURIComponent(username)}`).then(result => { if (result.ok) portfolios.set(username, result.data); return result; }).finally(() => setTimeout(() => portfolioRequests.delete(username), 30000));
+    portfolioRequests.set(username, request);
+  }
+  return portfolioRequests.get(username);
+}
+/** A stand-in /api/portfolio answer built from the feed, so a profile shows instantly. */
+function feedPage(person, self) {
+  const work = state.projects.filter(project => (self ? project.owner : project.creator === person.id) && !project.draft);
+  return {
+    pending: true,
+    profile: { username: person.username, name: person.name, headline: person.headline || person.role, bio: person.bio, location: person.location, avatar: person.avatar },
+    followers: person.followers, skills: person.skills ?? [], links: [],
+    projects: work.map(project => ({ id: project.id, title: project.title, categories: project.categories, images: project.images?.length ? project.images : project.image ? [project.image] : [], likes: project.likes, views: project.views })),
+  };
+}
+document.addEventListener('pointerover', event => {
+  const id = event.target.closest?.('[data-person]')?.dataset.person;
+  const person = id === 'self' ? state.profile : id && personById(id);
+  if (person?.username && (id === 'self' || person.real) && !portfolios.has(person.username)) loadPortfolio(person.username);
+});
 async function showPerson(id, refresh = true) {
   const self = id === 'self';
   const person = self ? { ...state.profile, id: 'self', role: state.profile.headline, hue: 220, real: true } : personById(id);
   if (!person) return;
   if (!person.real) { showSamplePerson(person); return; }
-  const draw = () => openModal(self ? 'Your profile' : 'Creator profile', creatorMarkup(person, portfolios.get(person.username), { self, following: state.following.includes(person.id), feed: state.projects }), { wide: true });
+  // The popup opens at once with what the feed already knows; full details replace it when they arrive.
+  const draw = () => openModal(self ? 'Your profile' : 'Creator profile', creatorMarkup(person, portfolios.get(person.username) ?? feedPage(person, self), { self, following: state.following.includes(person.id), feed: state.projects }), { wide: true });
   draw();
   if (!refresh && portfolios.get(person.username)) return;
-  const { ok, data } = await api(`portfolio?u=${encodeURIComponent(person.username)}`);
+  const before = JSON.stringify(portfolios.get(person.username) ?? null);
+  const { ok, data } = await loadPortfolio(person.username);
   if (ok || !portfolios.get(person.username)) portfolios.set(person.username, ok ? data : null);
+  if (ok && JSON.stringify(data) === before) return; // nothing new: no redraw, no jump
   if (dialog.open && $('#ws-modal-content [data-creator]')?.dataset.creator === person.username) draw();
 }
 function showSamplePerson(person) {
@@ -656,13 +683,19 @@ document.body.classList.add('ws-booting');
 render();
 if (!feed.ok) notify(`Community projects didn’t load: ${errorOf(feed.data)}`);
 // Recommendation links also work for records outside the initial feed window.
-async function openAssistantLink() {
-  const target = assistantLink(location.search);
+async function openAssistantLink(search = location.search) {
+  const target = assistantLink(search);
   if (!target) return;
-  const url = new URL(location.href);
-  for (const key of ['creator', 'project', 'u']) url.searchParams.delete(key);
-  history.replaceState(null, '', url.pathname + url.search + url.hash);
-  const { ok, data } = await api(`portfolio?u=${encodeURIComponent(target.username)}`);
+  if (search === location.search) {
+    const url = new URL(location.href);
+    for (const key of ['creator', 'project', 'u']) url.searchParams.delete(key);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+  // Someone already in the feed opens at once, without waiting for the network.
+  const known = personById(target.id);
+  if (target.type === 'creator' && known?.real && known.username === target.username) { showPerson(target.username === state.profile.username ? 'self' : target.id); return; }
+  if (target.type === 'project' && state.projects.some(project => project.id === target.id)) { showProject(target.id); return; }
+  const { ok, data } = await loadPortfolio(target.username);
   if (!ok || !data.profile || (target.type === 'creator' && data.profile.id !== target.id)) {
     notify('This recommendation is no longer available. Try asking for another match.');
     return;
@@ -678,6 +711,8 @@ async function openAssistantLink() {
   else notify('This project is no longer public. Try asking for another match.');
 }
 openAssistantLink();
+// The chat's creator and project cards open here, in place, instead of reloading the workspace.
+document.addEventListener('showlio:assistant-link', event => { if (typeof event.detail === 'string') openAssistantLink(new URL(event.detail, location.origin).search); });
 pollMessages();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) pollMessages(); });
 setTimeout(()=>document.body.classList.remove('ws-booting'),1800);

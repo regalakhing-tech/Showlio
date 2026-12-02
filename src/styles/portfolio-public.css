@@ -315,12 +315,12 @@
 .pf-developer .pf-role{grid-row:3;max-width:none;margin-top:12px!important;color:var(--pf-muted);font-size:18px;font-weight:500;letter-spacing:0}
 .pf-developer .pf-facts{grid-row:4;align-self:start;margin-top:8px!important;font-size:14px}
 .pf-developer :is(.pf-intro,.pf-hero .pf-skills,.pf-hero-actions){grid-column:1/-1}
-.pf-developer .pf-intro{max-width:none;margin-top:32px!important;color:var(--pf-muted);font-size:18px;line-height:1.7}
+.pf-developer .pf-intro{grid-row:5;max-width:none;margin-top:32px!important;color:var(--pf-muted);font-size:18px;line-height:1.7}
 .pf-developer .pf-status i{background:var(--pf-accent)}
 .pf-developer .pf-skills{gap:8px}
 .pf-developer .pf-skills li{padding:0 8px;border-radius:6px;background:transparent;font-family:var(--pf-mono);font-size:12px;line-height:22px}
-.pf-developer .pf-hero .pf-skills{margin-top:20px!important}
-.pf-developer .pf-hero-actions{margin-top:20px}
+.pf-developer .pf-hero .pf-skills{grid-row:6;margin-top:20px!important}
+.pf-developer .pf-hero-actions{grid-row:7;margin-top:20px}
 .pf-developer :is(.pf-section-heading h2,.pf-about h2,.pf-contact h2){font-family:var(--pf-display);font-size:clamp(28px,4cqi,36px);font-weight:600;letter-spacing:-.02em}
 .pf-developer :is(.pf-section-heading h2,.pf-about h2,.pf-contact h2)::after{content:'.';color:var(--pf-accent)}
 .pf-developer .pf-work-section{padding-block:40px;border-top:1px solid var(--pf-line)}
@@ -332,8 +332,9 @@
 .pf-developer .pf-work-button{display:flex;flex-direction:column;height:100%;padding:16px;border:1px solid var(--pf-line);border-radius:8px;background:var(--pf-raise);transition:border-color .2s}
 .pf-developer .pf-work-button:hover{border-color:color-mix(in srgb,var(--pf-ink) 40%,transparent)}
 .pf-developer .pf-work-media{aspect-ratio:16/9;border:1px solid var(--pf-line);border-radius:6px;background:var(--pf-bg)}
-.pf-developer .pf-work-media>img{inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
-.pf-developer .pf-work-button:hover .pf-work-media>img{transform:scale(1.03)}
+.pf-developer .pf-work-media{--pf-board:6px}
+.pf-developer .pf-work-media>img{border-radius:4px;box-shadow:0 12px 28px -18px #000}
+.pf-developer .pf-work-button:hover .pf-work-media>img{transform:translateY(-3px)}
 .pf-developer .pf-work-caption{flex:1;flex-direction:column;align-items:stretch;gap:16px;padding-top:16px}
 .pf-developer .pf-work-text strong{font-family:var(--pf-display);font-size:18px;font-weight:600;letter-spacing:-.01em}
 .pf-developer .pf-work-type,.pf-developer .pf-work-tools{font-family:var(--pf-mono);font-size:12px}
@@ -546,7 +547,25 @@ html:has(.pf-dialog[open]) { overflow: hidden; }
 @keyframes pf-open-pulse { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
 @keyframes pf-open-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) { .pf-opening, .pf-opening * { animation: none !important; } }
-/* Project popup: a comfortable size, and the cover always shows whole (never cropped), whatever its shape. */
-.pf-dialog { width: min(960px, calc(100% - 32px)); max-height: calc(100svh - 48px); }
-.pf-detail-image { width: 100%; height: auto; aspect-ratio: auto; max-height: min(58svh, 560px); object-fit: contain; }
-@media (max-width: 560px) { .pf-dialog { width: calc(100% - 16px); max-height: calc(100svh - 16px); border-radius: 18px; } }
+/* Project popup: compact and always inside the screen. Every picture shows whole (never cropped) on a soft
+   panel, and the popup fades and settles in and out. */
+.pf-dialog { width: min(820px, calc(100% - 48px)); max-height: calc(100svh - 64px); border-radius: 20px; transition: opacity .25s ease, scale .25s var(--pf-ease), overlay .25s allow-discrete, display .25s allow-discrete; }
+.pf-dialog:not([open]) { opacity: 0; scale: .98; }
+.pf-dialog .pf-dialog-close { width: 40px; height: 40px; margin: 14px 14px -54px auto; }
+.pf-detail-image, .pf-dialog-gallery .pf-detail-image { width: 100%; height: clamp(220px, 46svh, 440px); max-height: none; aspect-ratio: auto; padding: 20px; object-fit: contain; background: var(--pf-raise); }
+.pf-detail-art { height: clamp(220px, 40svh, 380px); max-height: none; aspect-ratio: auto; }
+.pf-detail-body { padding: 26px 32px 32px; }
+.pf-detail h2, .pf-dialog-minimal .pf-detail h2 { font-size: clamp(24px, 3vw, 32px); }
+.pf-dialog-minimal .pf-detail h2 { font-weight: 500; }
+.pf-detail-description { margin-top: 14px !important; font-size: 15px; }
+/* Each photo keeps its own shape at one shared height: phone screenshots stand tall, desktop ones lie wide. */
+.pf-detail-gallery { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.pf-detail-gallery img { width: auto; max-width: 100%; height: 220px; aspect-ratio: auto; border: 1px solid var(--pf-line); border-radius: 12px; object-fit: contain; transition: translate .3s var(--pf-ease), border-color .2s; }
+.pf-detail-gallery img:hover { translate: 0 -2px; border-color: color-mix(in srgb, var(--pf-accent) 40%, var(--pf-line)); }
+@media (max-width: 560px) {
+  .pf-dialog { width: calc(100% - 16px); max-height: calc(100svh - 16px); border-radius: 18px; }
+  .pf-detail-image, .pf-dialog-gallery .pf-detail-image { height: clamp(180px, 34svh, 300px); padding: 12px; }
+  .pf-detail-body { padding: 20px 18px 24px; }
+  .pf-detail-gallery { gap: 8px; }
+  .pf-detail-gallery img { height: 150px; }
+}

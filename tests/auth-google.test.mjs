@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { renderGoogleButton, bindGoogleButton } from '../public/assets/js/auth-google.js';
+import { renderGoogleButton, bindGoogleButton, googleMessage } from '../public/assets/js/auth-google.js';
 
 test('Google entry is a separate accessible button that cannot submit credentials', () => {
   const html = renderGoogleButton();
@@ -8,18 +8,26 @@ test('Google entry is a separate accessible button that cannot submit credential
   assert.match(html, /Continue with Google/);
   assert.match(html, /aria-describedby="auth-google-note"/);
   assert.match(html, /id="auth-google-note"/);
-  assert.match(html, /not connected/i);
   assert.doesNotMatch(html, /<input|accounts\.google|onclick=/);
 });
 
-test('unconfigured Google clicks explain availability without authenticating or navigating', () => {
+test('the button goes to Showlio’s own Google route and carries "Remember me"', () => {
   const handlers = new Map();
-  const notices = [];
-  const button = { addEventListener: (event, handler) => handlers.set(event, handler) };
-  bindGoogleButton({ querySelector: () => button }, message => notices.push(message));
+  const visited = [];
+  const button = { classList: { add() {} }, addEventListener: (event, handler) => handlers.set(event, handler) };
+  const remember = { checked: false };
+  const root = { querySelector: (selector) => selector === '[data-google]' ? button : remember };
+  bindGoogleButton(root, () => {}, (url) => visited.push(url));
   const event = { preventDefault() { this.prevented = true; } };
   handlers.get('click')(event);
   assert.equal(event.prevented, true);
-  assert.deepEqual(notices, ['Google sign-in is not connected yet. No Google account has been signed in.']);
-  assert.equal(handlers.size, 1);
+  assert.equal(button.disabled, true, 'no double start');
+  assert.deepEqual(visited, ['/api/auth/google?remember=0']);
+});
+
+test('reasons from the server become plain messages; unknown ones are ignored', () => {
+  assert.match(googleMessage('?google=disabled'), /isn’t switched on/);
+  assert.match(googleMessage('?google=cancelled'), /cancelled/);
+  assert.equal(googleMessage('?google=<script>'), '');
+  assert.equal(googleMessage(''), '');
 });

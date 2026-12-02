@@ -333,3 +333,32 @@ body.is-leaving .auth-shell { opacity: 0; transform: scale(.99); transition: opa
 .auth-paste:active { transform: scale(.97); }
 .auth-paste:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .auth-paste .auth-icon { width: 17px; height: 17px; }
+/* Phones and tablets: a full-screen sign-in. The logo sits on the soft background up top and the form is a
+   sheet that fills the rest of the screen, edge to edge on phones, with its text centred and evenly spaced. */
+@media (max-width: 880px) {
+  body.auth { background: #eef2fb; }
+  .auth-shell { grid-template-columns: minmax(0, 560px); grid-template-rows: auto 1fr; align-content: stretch; min-height: 100svh; padding: 0; row-gap: 0; }
+  .auth-head { padding: 16px 20px 26px; }
+  .auth-back { justify-self: start; margin-bottom: 18px; }
+  .auth-brand img { --w: 190px; }
+  .auth-panel { display: flex; align-self: stretch; }
+  .auth-card { flex: 1; padding: 34px 28px max(28px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; box-shadow: 0 -20px 44px -32px #24367a4d, 0 0 0 1px #e8edf7; }
+  .auth-card h2 { font-size: 28px; text-align: center; }
+  .auth-card h2 + .auth-sub { text-align: center; }
+  .auth-google-button { margin-top: 24px; min-height: 50px; border-radius: 12px; font-size: 15px; }
+  .auth-divider { margin: 22px 0 20px; }
+  #auth-form { gap: 18px; }
+  .auth-field label { font-size: 14px; }
+  .auth-input input { height: 52px; border-radius: 13px; }
+  .auth-button { height: 54px; margin-top: 8px; border-radius: 14px; }
+  .auth-switch { margin-top: 24px; }
+}
+@media (max-width: 520px) {
+  .auth-shell { padding: 0; row-gap: 0; }
+  .auth-head { padding: 14px 16px 22px; }
+  .auth-back { margin-bottom: 14px; }
+  .auth-brand img { --w: 168px; }
+  .auth-card { padding: 30px 22px max(24px, env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; }
+  .auth-card h2 { font-size: 26px; }
+}
+.auth-google-button:disabled { opacity: .7; cursor: progress; }

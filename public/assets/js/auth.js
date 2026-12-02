@@ -2,7 +2,7 @@
 // rate-limits and talks to Supabase Auth, then keeps the session in HttpOnly
 // cookies. This tab only keeps the entered name and email so later steps can use them.
 import { checkSignIn, checkSignUp, cleanUsername } from './auth-model.js';
-import { renderGoogleButton, bindGoogleButton } from './auth-google.js';
+import { renderGoogleButton, bindGoogleButton, googleMessage } from './auth-google.js';
 import { slotHeaders, rememberSlot } from './session-slot.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -345,5 +345,8 @@ function startShowcase() {
 
 showItem(0);
 go(location.hash.slice(1) || 'sign-in', { focus: false });
+// Back from Google with a problem: say what happened once, then tidy the address.
+const googleNotice = googleMessage(location.search);
+if (googleNotice) { toast(googleNotice); history.replaceState(null, '', location.pathname + location.hash); }
 requestAnimationFrame(() => document.documentElement.classList.add('auth-ready'));
 setTimeout(startShowcase, 2600);

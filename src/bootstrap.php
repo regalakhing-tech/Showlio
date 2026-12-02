@@ -22,6 +22,7 @@ require_once __DIR__ . '/controllers/CommunityController.php';
 require_once __DIR__ . '/controllers/PortfolioController.php';
 require_once __DIR__ . '/controllers/MessagesController.php';
 require_once __DIR__ . '/controllers/ChatController.php';
+require_once __DIR__ . '/controllers/GoogleAuthController.php';
 
 load_env_file(dirname(__DIR__) . '/.env');
 

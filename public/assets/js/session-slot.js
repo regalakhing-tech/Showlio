@@ -6,6 +6,17 @@ const VALID = /^(main|[a-z0-9]{8})$/;
 const CHANNEL = 'showlio-sessions';
 const TAB = Math.random().toString(36).slice(2); // Tells this tab's own messages apart from other tabs'.
 
+// Google sign-in lands on /app/?slot=<id>: this tab adopts that new session, then the address is tidied.
+if (typeof location !== 'undefined' && typeof history !== 'undefined') {
+  const url = new URL(location.href);
+  const adopted = url.searchParams.get('slot');
+  if (adopted !== null) {
+    if (VALID.test(adopted)) { try { sessionStorage.setItem(KEY, adopted); } catch { /* Private mode: the first signed-in account is used. */ } }
+    url.searchParams.delete('slot');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  }
+}
+
 export function currentSlot() {
   try {
     const slot = sessionStorage.getItem(KEY);

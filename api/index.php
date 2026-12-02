@@ -21,6 +21,8 @@ $routes = [
     '/api/auth/reset' => ['POST' => fn () => auth_reset($supabase)],
     '/api/auth/sign-out' => ['POST' => fn () => auth_sign_out($supabase)],
     '/api/auth/password' => ['POST' => fn () => auth_change_password($supabase)],
+    '/api/auth/google' => ['GET' => fn () => google_start($supabase, $app['url'])],
+    '/api/auth/google/callback' => ['GET' => fn () => google_callback($supabase)],
     '/api/profile' => ['GET' => fn () => profile_show($supabase), 'PUT' => fn () => profile_save($supabase)],
     '/api/profile/preferences' => ['PATCH' => fn () => profile_preferences($supabase)],
     '/api/profile/cover' => ['PUT' => fn () => profile_cover($supabase), 'DELETE' => fn () => profile_cover($supabase, true)],

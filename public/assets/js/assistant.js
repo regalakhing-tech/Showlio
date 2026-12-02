@@ -12,6 +12,52 @@ export function sourceHref(value, origin) {
   } catch { return ''; }
 }
 
+/** Only public profile photos from Showlio storage are shown in creator cards. */
+export function avatarSrc(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && /^\/storage\/v1\/object\/public\/avatars\/[\w/-]+\.(?:png|jpe?g|webp)$/i.test(url.pathname) && !url.search ? url.href : '';
+  } catch { return ''; }
+}
+
+/**
+ * The reply as safe DOM: paragraphs, "- " bullet lists and **highlighted** words. Every piece of text is
+ * set with textContent, so nothing the model writes can become markup.
+ */
+export function richReply(text, doc = document) {
+  const fragment = doc.createDocumentFragment();
+  const inline = (parent, line) => {
+    String(line).split(/(\*\*[^*\n]{1,80}\*\*)/g).forEach((part) => {
+      if (!part) return;
+      if (/^\*\*[^*\n]+\*\*$/.test(part)) {
+        const key = doc.createElement('strong');
+        key.className = 'assistant-key';
+        key.textContent = part.slice(2, -2);
+        parent.append(key);
+      } else parent.append(doc.createTextNode(part.replace(/\*\*/g, '')));
+    });
+  };
+  for (const block of String(text).split(/\n\s*\n/)) {
+    const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
+    let list = null;
+    let paragraph = null;
+    for (const line of lines) {
+      const bullet = /^(?:[-•*]|\d+[.)])\s+(.*)$/.exec(line);
+      if (bullet) {
+        if (!list) { list = doc.createElement(/^\d/.test(line) ? 'ol' : 'ul'); list.className = 'assistant-list'; fragment.append(list); paragraph = null; }
+        const item = doc.createElement('li');
+        inline(item, bullet[1]);
+        list.append(item);
+      } else {
+        list = null;
+        if (!paragraph) { paragraph = doc.createElement('p'); fragment.append(paragraph); } else paragraph.append(doc.createElement('br'));
+        inline(paragraph, line);
+      }
+    }
+  }
+  return fragment;
+}
+
 export function chatPayload(message, history, context) {
   const text = typeof message === 'string' ? message.trim() : '';
   if (!text) throw new Error('Write a question to get started.');
@@ -62,7 +108,7 @@ function mountAssistant() {
           <div class="assistant-suggestions" aria-label="Suggested questions"></div>
         </div>
         <div class="assistant-log" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
-        <div class="assistant-loading" hidden aria-hidden="true"><span class="assistant-loading-mark">${icon('spark')}</span><span class="assistant-dots"><i></i><i></i><i></i></span><span>Thinking</span></div>
+        <div class="assistant-loading" hidden aria-hidden="true"><span class="assistant-loading-mark"><img src="/assets/images/favicon.png" alt="" width="18" height="18"></span><span class="assistant-dots"><i></i><i></i><i></i></span><span>Thinking</span></div>
       </div>
       <div class="assistant-error" hidden><p id="assistant-error-message"></p><button type="button" class="assistant-retry">Try again ${icon('arrow')}</button></div>
       <form class="assistant-form" novalidate>
@@ -188,39 +234,56 @@ function mountAssistant() {
     const label = document.createElement('p');
     label.className = 'assistant-message-label';
     label.textContent = role === 'user' ? 'You' : 'Showlio';
-    const body = document.createElement('p');
+    const body = document.createElement('div');
     body.className = 'assistant-message-text';
-    body.textContent = text;
+    if (role === 'assistant') body.append(richReply(text)); else body.textContent = text;
     message.append(label, body);
+    // Creators show as profile cards with their photo; projects as compact rows below them.
+    const people = document.createElement('ul');
+    people.className = 'assistant-people';
+    people.setAttribute('aria-label', 'Creators mentioned');
     const list = document.createElement('ul');
     list.className = 'assistant-sources';
-    list.setAttribute('aria-label', 'Creators and projects mentioned');
+    list.setAttribute('aria-label', 'Projects mentioned');
     const seen = new Set();
     for (const source of Array.isArray(sources) ? sources.slice(0, 8) : []) {
       if (!source || !['creator', 'project'].includes(source.type) || typeof source.title !== 'string' || !source.title.trim()) continue;
       const href = sourceHref(source.url, location.origin);
       if (!href || seen.has(href)) continue;
       seen.add(href);
+      const creator = source.type === 'creator';
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = href;
+      link.className = creator ? 'assistant-person' : 'assistant-source';
       const symbol = document.createElement('span');
-      symbol.className = 'assistant-source-icon';
-      symbol.innerHTML = icon(source.type === 'creator' ? 'person' : 'project');
+      symbol.className = creator ? 'assistant-person-photo' : 'assistant-source-icon';
+      const photo = creator ? avatarSrc(source.avatar) : '';
+      if (photo) {
+        const image = document.createElement('img');
+        image.src = photo; image.alt = ''; image.width = 44; image.height = 44; image.loading = 'lazy'; image.decoding = 'async';
+        symbol.append(image);
+      } else if (creator) {
+        symbol.textContent = source.title.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase();
+      } else symbol.innerHTML = icon('project');
       const content = document.createElement('span');
       content.className = 'assistant-source-copy';
       const title = document.createElement('strong');
       title.textContent = source.title.slice(0, 160);
       const subtitle = document.createElement('span');
-      subtitle.textContent = typeof source.subtitle === 'string' ? source.subtitle.slice(0, 180) : source.type === 'creator' ? 'View creator' : 'View project';
+      subtitle.textContent = typeof source.subtitle === 'string' ? source.subtitle.slice(0, 180) : creator ? 'View creator' : 'View project';
       content.append(title, subtitle);
       const arrow = document.createElement('span');
-      arrow.className = 'assistant-source-arrow';
-      arrow.innerHTML = icon('arrow');
+      arrow.className = creator ? 'assistant-person-go' : 'assistant-source-arrow';
+      if (creator) arrow.textContent = 'View profile';
+      else arrow.innerHTML = icon('arrow');
       link.append(symbol, content, arrow);
+      // In the workspace the card opens the profile or project right here, without reloading the page.
+      if (workspace) link.addEventListener('click', (event) => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey) return; event.preventDefault(); document.dispatchEvent(new CustomEvent('showlio:assistant-link', { detail: href })); });
       item.append(link);
-      list.append(item);
+      (creator ? people : list).append(item);
     }
+    if (people.childElementCount) message.append(people);
     if (list.childElementCount) message.append(list);
     log.append(message);
     welcome.hidden = true;
