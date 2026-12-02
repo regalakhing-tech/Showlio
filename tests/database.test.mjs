@@ -511,7 +511,7 @@ test('portfolio templates: each creator picks their own, and everyone viewing th
   assert.equal((await call('bob', 'select creator_portfolio($1) as result', ['alice'])).profile.template, 'showcase');
   assert.equal((await rows(guest('select creator_portfolio($1) as result', ['alice'])))[0].result.profile.template, 'showcase', 'guests see it too');
   assert.equal((await call('alice', 'select creator_portfolio($1) as result', ['bob'])).profile.template, 'classic', 'one creator’s choice never changes another’s');
-  for (const choice of ['bento', 'gallery']) assert.deepEqual(await call('alice', 'select set_my_portfolio_template($1) as result', [choice]), { template: choice });
+  for (const choice of ['bento', 'gallery', 'developer']) assert.deepEqual(await call('alice', 'select set_my_portfolio_template($1) as result', [choice]), { template: choice });
   await assert.rejects(user('alice', 'select set_my_portfolio_template($1)', ['neon']), /check constraint/);
   await assert.rejects(guest('select set_my_portfolio_template($1)', ['minimal']), DENIED);
 });

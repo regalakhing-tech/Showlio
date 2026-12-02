@@ -45,17 +45,17 @@ function mountAssistant() {
   const icon = (name) => `<svg class="assistant-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
   // This markup is static; all user, provider and source text is assigned with textContent.
   root.innerHTML = `
-    <button class="assistant-launcher" type="button" aria-label="Open Showlio assistant" aria-controls="assistant-panel" aria-expanded="false">${icon('spark')}<span>Ask Showlio</span></button>
+    <button class="assistant-launcher" type="button" aria-label="Open Showlio assistant" aria-controls="assistant-panel" aria-expanded="false"><span class="assistant-brand" aria-hidden="true"><img src="/assets/images/favicon.png" alt="" width="22" height="22" decoding="async"></span><span>Ask Showlio</span></button>
     <section class="assistant-panel" id="assistant-panel" role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
       <header class="assistant-header">
-        <span class="assistant-brand-mark">${icon('spark')}</span>
+        <span class="assistant-brand-mark"><img src="/assets/images/favicon.png" alt="" width="24" height="24" decoding="async"></span>
         <div class="assistant-heading"><h2 id="assistant-title" tabindex="-1">Showlio assistant</h2><p>${workspace ? 'Find people. Discover work.' : 'A little help getting started.'}</p></div>
         <button class="assistant-icon-button assistant-new" type="button" aria-label="Start a new chat" title="New chat">${icon('plus')}</button>
         <button class="assistant-icon-button assistant-close" type="button" aria-label="Close assistant">${icon('close')}</button>
       </header>
       <div class="assistant-scroll">
         <div class="assistant-welcome">
-          <span class="assistant-welcome-mark" aria-hidden="true">${icon('spark')}</span>
+          <span class="assistant-welcome-mark" aria-hidden="true"><img src="/assets/images/favicon.png" alt="" width="24" height="24" decoding="async"></span>
           <p class="assistant-eyebrow">YOUR CREATIVE SIDEKICK</p>
           <h3>${workspace ? 'What are you looking for?' : 'Make yourself at home.'}</h3>
           <p class="assistant-intro">${workspace ? 'Tell me what you want to build. I can help you find creators and projects on Showlio.' : 'Get to know Showlio, set up your profile, and find a place for your work.'}</p>

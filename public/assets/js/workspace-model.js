@@ -47,9 +47,27 @@ export function createWorkspaceState(saved = {}) {
   for (const key of Object.keys(preferences)) if (typeof saved.preferences?.[key] === 'boolean') preferences[key] = saved.preferences[key];
   return { profile, draft: clone(profile), projects, customProjects, notifications: [], followers: 0, preferences, following: list('following', new Set(people.map((person) => person.id))), bookmarks: list('bookmarks', knownIds), likes: list('likes', knownIds), page: 'explore', settingsTab: 'profile', notificationTab: 'all', feed: { query: '', category: 'All', sort: 'for-you', savedOnly: false, mineOnly: false, filtersOpen: false } };
 }
-export function filterProjects(projects, filters = {}, bookmarks = []) {
+/** A fresh "For you" order: creators take turns and each one's work is shuffled, so one person never fills the top. */
+export function mixByCreator(projects, random = Math.random) {
+  const shuffle = (list) => list.map((item) => [random(), item]).sort((a, b) => a[0] - b[0]).map(([, item]) => item);
+  const groups = new Map();
+  for (const project of shuffle(projects)) {
+    const key = project.owner ? 'self' : project.creator;
+    groups.set(key, [...(groups.get(key) ?? []), project]);
+  }
+  const queues = shuffle([...groups.values()]);
+  const mixed = [];
+  while (queues.some((queue) => queue.length)) for (const queue of queues) if (queue.length) mixed.push(queue.shift());
+  return mixed;
+}
+// order: the visit's "For you" project ids. Work not in it yet (just posted) comes first.
+export function filterProjects(projects, filters = {}, bookmarks = [], order = null) {
   const query = String(filters.query ?? '').trim().toLowerCase();
   const result = projects.filter((project) => (!filters.savedOnly || bookmarks.includes(project.id)) && (!filters.mineOnly || project.owner) && (!filters.category || filters.category === 'All' || project.categories.includes(filters.category)) && (!query || `${project.title} ${project.description} ${people.find((person) => person.id === project.creator)?.name ?? ''} ${project.categories.join(' ')} ${(project.tools ?? []).join(' ')}`.toLowerCase().includes(query)));
+  if (order && !filters.mineOnly && (!filters.sort || filters.sort === 'for-you')) {
+    const rank = new Map(order.map((id, index) => [id, index]));
+    result.sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1));
+  }
   if (filters.sort === 'popular') result.sort((a, b) => b.likes - a.likes);
   if (filters.sort === 'trending') result.sort((a, b) => b.views - a.views);
   if (filters.sort === 'latest') result.sort((a, b) => b.created - a.created);

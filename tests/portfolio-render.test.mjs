@@ -191,3 +191,29 @@ test('contact shows the creator’s real address and Bento keeps one contact anc
   assert.doesNotMatch(bento, /pf-contact-heading/, 'the contact tile replaces the duplicate band');
   assert.match(renderer.renderPortfolio({ profile: { name: 'Ana' }, style: { layout: 'bento' } }), /Contact details coming soon/);
 });
+
+test('developer template puts a portrait card beside the name and the skills in the hero', () => {
+  const withPhoto = renderer.renderPortfolio({ ...fixture(), profile: { ...fixture().profile, avatar: '/assets/images/ana.webp' }, style: { layout: 'developer' } });
+  assert.equal(renderer.templates.developer.name, 'Developer');
+  assert.match(withPhoto, /pf-site pf-developer/);
+  assert.match(withPhoto, /<figure class="pf-hero-figure"><img class="pf-portrait-image" src="\/assets\/images\/ana\.webp"/);
+  assert.match(withPhoto, /class="pf-hero-copy">[\s\S]*<ul class="pf-skills"[^>]*><li>Figma<\/li>/);
+  const noPhoto = renderer.renderPortfolio({ ...fixture(), style: { layout: 'developer' } });
+  assert.doesNotMatch(noPhoto, /pf-hero-figure/, 'no stand-in picture without a photo');
+  assert.doesNotMatch(renderer.renderPortfolio({ ...fixture(), style: { layout: 'classic' } }), /class="pf-hero-copy">[\s\S]*?<ul class="pf-skills"[\s\S]*?pf-work-section/, 'other templates keep skills out of the hero');
+});
+
+test('extra links keep only HTTPS addresses and each gets the icon of its site', async () => {
+  const { normalizePortfolio } = await import('../public/assets/js/portfolio-model.js');
+  const links = ['https://www.facebook.com/khing', 'http://x.com/insecure', 'javascript:alert(1)', 'https://youtu.be/abc', 'https://example.org/me', 'https://www.facebook.com/khing'];
+  assert.deepEqual(normalizePortfolio({ profile: { links } }).profile.links, ['https://www.facebook.com/khing', 'https://youtu.be/abc', 'https://example.org/me']);
+  assert.equal(normalizePortfolio({ profile: { links: Array.from({ length: 9 }, (_, n) => `https://site${n}.com`) } }).profile.links.length, 6);
+  assert.equal(renderer.linkPlatform('https://www.facebook.com/khing').label, 'Facebook');
+  assert.equal(renderer.linkPlatform('https://twitter.com/khing').key, 'x');
+  assert.equal(renderer.linkPlatform('https://notfacebook.com.evil.io/x').key, 'link', 'only the real domain counts');
+  assert.equal(renderer.linkPlatform('https://example.org/me').label, 'example.org');
+  const html = renderer.renderPortfolio({ ...fixture(), profile: { ...fixture().profile, website: 'https://facebook.com/page', links } });
+  assert.match(html, /class="pf-social" href="https:\/\/facebook\.com\/page"[^>]*aria-label="Facebook"/, 'a Facebook address in Website shows Facebook');
+  assert.match(html, /href="https:\/\/youtu\.be\/abc"[^>]*aria-label="YouTube"/);
+  assert.doesNotMatch(html, /x\.com\/insecure|javascript:/);
+});

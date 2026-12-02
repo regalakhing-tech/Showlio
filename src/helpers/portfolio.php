@@ -38,6 +38,16 @@ function published_portfolio_values(array $input, array $supabase, string $owner
     }
     $profile['skills'] = clean_tags($input['profile']['skills'] ?? []);
     if ($profile['skills'] === null) invalid_input(['skills' => 'Use up to 15 skills, each at most 40 characters.']);
+    // Extra social links: up to six full HTTPS addresses.
+    $links = $input['profile']['links'] ?? [];
+    if (!is_array($links) || !array_is_list($links) || count($links) > 6) invalid_input(['links' => 'Use up to six extra links.']);
+    $profile['links'] = [];
+    foreach ($links as $link) {
+        $link = is_string($link) ? trim($link) : null;
+        if ($link === null || $link === '' || mb_strlen($link) > 500 || https_url_error($link) !== null) invalid_input(['links' => 'Use full HTTPS addresses for your links.']);
+        $profile['links'][] = $link;
+    }
+    $profile['links'] = array_values(array_unique($profile['links']));
     $style = $input['style'];
     if (!in_array($style['layout'] ?? null, PORTFOLIO_TEMPLATES, true)) invalid_input(['layout' => 'Choose a portfolio template.']);
     $style = [

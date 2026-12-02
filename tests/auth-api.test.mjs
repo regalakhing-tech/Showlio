@@ -701,7 +701,7 @@ test('portfolio publishing stores every builder field as the caller and guests l
   assert.equal(image.status, 200);
   const { image: uploaded } = await image.json();
   assert.match(uploaded, /\/sign\/portfolio-media\/u1\/[a-f0-9]+\.png\?token=fresh$/);
-  const snapshot = { version: 1, profile: { name: 'Ana', role: 'Designer', slug: 'ana-page', logo: uploaded, intro: 'My custom introduction', bio: 'My complete about text', email: 'ana@example.com', github: 'https://github.com/ana', brand: 'Ana Studio', avatar: '', skills: ['Figma'] }, style: { layout: 'gallery', accent: '#123456', background: 'tint', showLogo: true, showAvatar: false, logoSize: 96 }, works: [{ id: 'manual', title: 'My work', image: uploaded, type: 'design', url: 'https://work.example.com', visible: true }] };
+  const snapshot = { version: 1, profile: { name: 'Ana', role: 'Designer', slug: 'ana-page', logo: uploaded, intro: 'My custom introduction', bio: 'My complete about text', email: 'ana@example.com', github: 'https://github.com/ana', brand: 'Ana Studio', avatar: '', skills: ['Figma'], links: ['https://facebook.com/ana'] }, style: { layout: 'gallery', accent: '#123456', background: 'tint', showLogo: true, showAvatar: false, logoSize: 96 }, works: [{ id: 'manual', title: 'My work', image: uploaded, type: 'design', url: 'https://work.example.com', visible: true }] };
   calls.length = 0;
   const saved = await profileApi('PUT', snapshot, 'portfolio');
   assert.equal(saved.status, 200);
@@ -711,6 +711,8 @@ test('portfolio publishing stores every builder field as the caller and guests l
   assert.equal(row.content.published.profile.bio, snapshot.profile.bio);
   assert.equal(row.content.published.profile.email, snapshot.profile.email);
   assert.equal(row.content.published.profile.github, snapshot.profile.github);
+  assert.deepEqual(row.content.published.profile.links, ['https://facebook.com/ana']);
+  assert.equal((await profileApi('PUT', { ...snapshot, profile: { ...snapshot.profile, links: ['http://facebook.com/ana'] } }, 'portfolio')).status, 422, 'extra links must be HTTPS');
   assert.equal(row.content.published.style.layout, 'gallery');
   assert.match(row.content.published.profile.logo, /^portfolio-media:u1\//);
   assert.equal(row.content.published.works[0].image, row.content.published.profile.logo);
@@ -829,7 +831,7 @@ test('portfolio template: the creator picks Studio, Editorial or Spotlight for t
   calls.length = 0;
   assert.equal((await profileApi('PATCH', { template: 'neon' }, 'portfolio/template')).status, 422);
   assert.equal(calls.length, 0, 'unknown templates never reach the database');
-  for (const template of ['bento', 'gallery']) assert.equal((await profileApi('PATCH', { template }, 'portfolio/template')).status, 200, template);
+  for (const template of ['bento', 'gallery', 'developer']) assert.equal((await profileApi('PATCH', { template }, 'portfolio/template')).status, 200, template);
 });
 
 test('editing a project sends the details and the photos that stay, then deletes the removed files', async () => {

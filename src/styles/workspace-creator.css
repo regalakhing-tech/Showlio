@@ -534,3 +534,46 @@
     transition: none;
   }
 }
+
+/* Profile card look: a cover banner with the photo overlapping it, stat tiles with icons, tidy links. */
+.ws-cp-hero { display: block; padding: 0; overflow: hidden; border: 1px solid var(--cp-line); border-radius: 20px; background: #fff; }
+.ws-cp-cover { position: relative; height: 148px; background: linear-gradient(135deg, hsl(var(--hue) 75% 90%), hsl(calc(var(--hue) + 45) 75% 84%)); }
+.ws-cp-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ws-cp-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, #0b153c33); }
+.ws-cp-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 20px; padding: 14px 24px 22px; }
+.ws-cp-hero-row .ws-cp-identity { align-items: flex-end; }
+.ws-cp-identity .ws-avatar.ws-cp-avatar { position: relative; z-index: 1; width: 112px; height: 112px; margin-top: -70px; border-width: 5px; box-shadow: 0 14px 28px -16px #1d2b5c99; }
+.ws-cp-hero-row .ws-cp-name, .ws-cp-hero-row .ws-cp-actions { padding-bottom: 2px; }
+.ws-cp-stats { gap: 12px; border: 0; border-radius: 0; }
+.ws-cp-stats > div, .ws-cp-stats > div + div { padding: 14px 16px; border: 1px solid var(--cp-line); border-radius: 14px; background: #fbfcff; }
+.ws-cp-stats dt { display: flex; align-items: center; gap: 8px; font-weight: 550; }
+.ws-cp-stat-icon { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; background: #eaf1ff; color: #1f6bff; }
+.ws-cp-stats > div:nth-child(2) .ws-cp-stat-icon { background: #f1eaff; color: #7a3cff; }
+.ws-cp-stats > div:nth-child(3) .ws-cp-stat-icon { background: #ffebf4; color: #e23c86; }
+.ws-cp-stats > div:nth-child(4) .ws-cp-stat-icon { background: #e2f7f3; color: #0b9a87; }
+.ws-cp-stats .ws-cp-stat-icon .ws-icon { width: 15px; height: 15px; }
+.ws-cp-stats dd { margin-top: 8px; font-size: 24px; }
+.ws-cp-links a { padding: 8px 12px 8px 8px; border-radius: 12px; }
+.ws-cp-links a > .ws-cp-link-icon { flex: none; }
+.ws-cp-link-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: #f2f5fb; color: #1f2a55; }
+.ws-cp-links .ws-cp-link-icon :is(.ws-icon, .pf-icon) { width: 18px; height: 18px; color: inherit; }
+.ws-cp-links a:hover .ws-cp-link-icon { background: #e8f0ff; color: #0068ff; }
+@media (max-width: 760px) {
+  .ws-cp-cover { height: 112px; }
+  .ws-cp-hero-row { padding: 12px 16px 18px; }
+  .ws-cp-identity .ws-avatar.ws-cp-avatar { width: 84px; height: 84px; margin-top: -54px; border-width: 4px; }
+  .ws-cp-stats { gap: 10px; }
+  .ws-cp-stats > div:nth-child(3), .ws-cp-stats > div:nth-child(n + 3) { border: 1px solid var(--cp-line); }
+}
+/* About sits on its own full-width row and the work below it, so neither column leaves a big empty gap. */
+.ws-cp-body { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.ws-cp-about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4px 28px; align-items: start; padding: 20px 22px; border: 1px solid var(--cp-line); border-radius: 16px; background: #fbfcff; }
+.ws-cp-about > :is(h4:first-child, .ws-cp-bio, .ws-cp-skeleton) { grid-column: 1; }
+.ws-cp-about > :not(h4:first-child, .ws-cp-bio, .ws-cp-skeleton) { grid-column: 2; }
+.ws-cp-about > h4:first-child { grid-row: 1; }
+.ws-cp-about > .ws-cp-bio { grid-row: 2 / span 6; margin: 0; }
+.ws-cp-work-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+@media (max-width: 760px) {
+  .ws-cp-about { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .ws-cp-about > * { grid-column: 1 !important; grid-row: auto !important; }
+}

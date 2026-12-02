@@ -1,7 +1,7 @@
 import { icon, esc, avatar, initials, resizeImage, compact, withPreservedFocus } from './workspace-shared.js';
-import { people, personById, addPeople, disciplines } from './workspace-data.js';
-import { createWorkspaceState, normalizeProfile, profileCompletion, serializeWorkspace } from './workspace-model.js';
-import { renderExplore, projectCover } from './workspace-explore.js';
+import { people, personById, addPeople } from './workspace-data.js';
+import { createWorkspaceState, normalizeProfile, profileCompletion, serializeWorkspace, mixByCreator } from './workspace-model.js';
+import { renderExplore, projectCover, collectionsGrid } from './workspace-explore.js';
 import { renderNotifications } from './workspace-notifications.js';
 import { renderSettings, bindSettings } from './workspace-settings.js';
 import { openProjectComposer, galleryMarkup, bindGallery } from './workspace-composer.js';
@@ -11,6 +11,7 @@ import { renderPortfolio, renderSaved } from './workspace-library.js';
 import { creatorMarkup } from './workspace-creator.js';
 import { createMessagesState, renderMessages, updateMessages, scrollToLatest, peopleMarkup, mergeThread, threadDiffers, LIKE } from './workspace-messages.js';
 import { assistantLink } from './assistant-links.js';
+import { readFeedCache, saveFeedCache, staleFeedCache, feedIsFresh, keepSignedLinks } from './workspace-feed-cache.js';
 
 const stop = () => new Promise(() => {}); // Never settles: halts this module while the browser leaves or shows an error.
 // Talks to the PHP API with the HttpOnly session cookie. A lost session goes back to sign-in.
@@ -19,6 +20,7 @@ async function api(path, method = 'GET', body) {
     const response = await fetch(`/api/${path}`, { method, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...slotHeaders() }, body: body && JSON.stringify(body) });
     rememberSlot(response);
     if (response.status === 401) { location.replace('/auth/#sign-in'); await stop(); }
+    if (method !== 'GET' && response.ok) staleFeedCache();
     return { ok: response.ok, data: await response.json().catch(() => ({})) };
   } catch {
     return { ok: false, data: { error: 'Can’t reach Showlio. Check your connection and try again.' } };
@@ -28,7 +30,9 @@ answerSessionChecks();
 const errorOf = (data) => Object.values(data.errors ?? {})[0] ?? data.error ?? 'Something went wrong. Try again in a moment.';
 
 // The signed-in creator's profile, the community feed and their notifications, fetched together.
-const [loaded, feed, inbox] = await Promise.all([api('profile'), api('feed'), api('notifications')]);
+// A feed kept from the last few minutes is used instead of asking again.
+const cachedFeed = readFeedCache();
+const [loaded, fetchedFeed, inbox] = await Promise.all([api('profile'), feedIsFresh(cachedFeed) ? null : api('feed'), api('notifications')]);
 if (!loaded.ok) {
   document.querySelector('#workspace-view').innerHTML = `<p class="ws-load-error" role="alert">${esc(errorOf(loaded.data))} <a href="/app/">Reload</a></p>`;
   await stop();
@@ -47,6 +51,16 @@ function applyAccount({ profile, preferences }) {
   Object.assign(state.preferences, preferences);
 }
 applyAccount(loaded.data);
+// The kept feed belongs to one account; another account's is never shown.
+const feedOwner = state.profile.username;
+const ownCache = cachedFeed?.owner === feedOwner ? cachedFeed : null;
+// When Showlio can't be reached, the last kept feed is still shown.
+const feed = fetchedFeed?.ok ? fetchedFeed : ownCache ? { ok: true, data: ownCache.data } : fetchedFeed ?? await api('feed');
+if (feed.ok && feed.data !== ownCache?.data) {
+  const kept = keepSignedLinks(feed.data, ownCache);
+  feed.data = kept.data;
+  saveFeedCache({ owner: feedOwner, at: Date.now(), signedAt: kept.signedAt, data: kept.data });
+}
 // Real likes, saves and follows come from the account; sample ones stay in this browser.
 function applyFeed({ projects, creators, likes, bookmarks, following }) {
   addPeople(creators);
@@ -54,7 +68,24 @@ function applyFeed({ projects, creators, likes, bookmarks, following }) {
   // A fresh random order each visit, so every creator's portfolio gets its turn up front.
   state.portfolioOrder = state.creatorIds.map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map(([, id]) => id);
   state.projects = projects;
+  // "For you" is mixed once per visit (and on refresh), so it stays put while you switch tabs.
+  state.forYouOrder = mixByCreator(projects).map(project => project.id);
   for (const [key, ids] of [['likes', likes], ['bookmarks', bookmarks], ['following', following]]) state[key] = [...new Set([...state[key], ...ids])];
+}
+// The refresh button asks for the newest projects and portfolios now.
+async function refreshFeed(button) {
+  button.disabled = true;
+  button.classList.add('is-loading');
+  const fresh = await api('feed');
+  button.disabled = false;
+  button.classList.remove('is-loading');
+  if (!fresh.ok) { notify(errorOf(fresh.data)); return; }
+  const cached = readFeedCache();
+  const kept = keepSignedLinks(fresh.data, cached?.owner === feedOwner ? cached : null);
+  saveFeedCache({ owner: feedOwner, at: Date.now(), signedAt: kept.signedAt, data: kept.data });
+  applyFeed(kept.data);
+  renderView();
+  notify('You’re up to date.');
 }
 state.creatorIds = [];
 // Explore opens on everyone's portfolios.
@@ -540,7 +571,8 @@ function renderSidebar() {
 }
 let lastViewKey='';
 function renderView() {
-  const key=JSON.stringify([state.page,state.feed.category,state.feed.sort,state.feed.query,state.feed.savedOnly,state.feed.mineOnly,state.notificationTab,state.settingsTab]);
+  // The entrance plays when the page changes, not when a feed tab or discipline is switched.
+  const key=JSON.stringify([state.page,state.feed.query,state.feed.savedOnly,state.feed.mineOnly,state.notificationTab,state.settingsTab]);
   view.classList.toggle('ws-enter',key!==lastViewKey);
   lastViewKey=key;
   withPreservedFocus(view, () => {
@@ -578,7 +610,7 @@ document.addEventListener('click',event=>{
         else navigate(nav);
     return;
   }
-  if(button.dataset.category){state.feed.category=button.dataset.category;if(dialog.open)closeModal();navigate('explore');return;}
+  if(button.dataset.category){state.feed.category=button.dataset.category;const collection=button.hasAttribute('data-collection');if(collection){state.feed.savedOnly=false;state.feed.mineOnly=false;}if(dialog.open)closeModal();navigate('explore');if(collection)notify(`Showing ${button.dataset.category} projects.`);return;}
   if(button.dataset.sort){state.feed.sort=button.dataset.sort;renderView();return;}
   if(button.dataset.notificationTab){state.notificationTab=button.dataset.notificationTab;renderView();return;}
   if(button.dataset.project){showProject(button.dataset.project);return;}
@@ -598,9 +630,10 @@ document.addEventListener('click',event=>{
   const action=button.dataset.action;
   if(action==='share')shareProject();
   if(action==='filter'){state.feed.filtersOpen=!state.feed.filtersOpen;renderView();}
+  if(action==='refresh-feed')refreshFeed(button);
   if(action==='clear-filters'){state.feed={query:'',category:'All',sort:'for-you',savedOnly:false,mineOnly:false,filtersOpen:false};render();}
   if(action==='clear-search'){state.feed.query='';render();$('#ws-search-input')?.focus();}
-  if(action==='more-categories'||action==='collections')openModal('Explore collections','<p>Browse portfolios by the kind of work you need.</p><div class="ws-modal-actions">'+disciplines.map(item=>`<button class="ws-btn ws-soft" data-category="${item.id}">${icon(item.icon)} ${item.id}</button>`).join('')+'</div>');
+  if(action==='more-categories'||action==='collections')openModal('Explore collections',`<p class="ws-coll-intro">Pick a discipline to browse its work.</p>${collectionsGrid(state.projects)}`,{wide:true});
   if(action==='creators')showCreators();
   if(action==='mark-read')markAllRead();
   if(action==='notification-settings'){state.settingsTab='notifications';navigate('settings');}

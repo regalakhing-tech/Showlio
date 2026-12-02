@@ -2,6 +2,7 @@
 // into their full portfolio page. Details come from GET /api/portfolio.
 import { icon, esc, avatar, compact } from './workspace-shared.js';
 import { projectCover } from './workspace-explore.js';
+import { linkPlatform } from './portfolio-render.js';
 
 const LINKS = { website: ['link', 'Website'], instagram: ['camera', 'Instagram'], youtube: ['play', 'YouTube'], github: ['code', 'GitHub'], linkedin: ['users', 'LinkedIn'], behance: ['palette', 'Behance'], dribbble: ['palette', 'Dribbble'], x: ['at', 'X'], tiktok: ['video', 'TikTok'], other: ['external', 'Link'] };
 const AVAILABILITY = { available: 'Open to collaborate', showcasing: 'Showcasing work', unavailable: 'Not taking new work' };
@@ -45,6 +46,7 @@ export function creatorMarkup(person, page, { self = false, following = false, f
   const skills = page?.skills ?? [];
   const links = (page?.links ?? []).filter((link) => LINKS[link.kind] && hostOf(link.url));
   const stat = (value) => (value == null ? '—' : compact(value));
+  const cover = person.cover || projects.find((project) => project.images?.length)?.images[0] || '';
   const meta = [
     location ? `<li>${icon('pin')}${esc(location)}</li>` : '',
     `<li>${icon('at')}${esc(username)}</li>`,
@@ -66,7 +68,7 @@ export function creatorMarkup(person, page, { self = false, following = false, f
     ? `<h4>Skills</h4><ul class="ws-cp-skills">${skills.slice(0, SKILLS_SHOWN).map((skill) => `<li>${esc(skill)}</li>`).join('')}${skills.length > SKILLS_SHOWN ? `<li class="is-more">+${skills.length - SKILLS_SHOWN} more</li>` : ''}</ul>`
     : '';
   const linkList = links.length
-    ? `<h4>Links</h4><ul class="ws-cp-links">${links.map((link) => `<li><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer nofollow">${icon(LINKS[link.kind][0])}<span>${LINKS[link.kind][1]}<small>${esc(hostOf(link.url))}</small></span>${icon('external')}</a></li>`).join('')}</ul>`
+    ? `<h4>Links</h4><ul class="ws-cp-links">${links.map((link) => { const site = linkPlatform(link.url); const known = site.key !== 'link'; return `<li><a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer nofollow"><span class="ws-cp-link-icon">${known ? site.icon : icon(LINKS[link.kind][0])}</span><span>${known ? site.label : LINKS[link.kind][1]}<small>${esc(hostOf(link.url))}</small></span>${icon('external')}</a></li>`; }).join('')}</ul>`
     : '';
   const work = loading
     ? `<div class="ws-cp-work-grid">${'<span class="ws-cp-work-card is-loading"><span class="ws-cp-work-cover"></span><span class="ws-cp-work-text"><span class="ws-cp-skeleton"></span><span class="ws-cp-skeleton is-short"></span></span></span>'.repeat(2)}</div>`
@@ -75,9 +77,9 @@ export function creatorMarkup(person, page, { self = false, following = false, f
       : `<p class="ws-cp-empty">${self ? 'Your published projects will appear here.' : 'No published projects yet.'}</p>`;
 
   return `<article class="ws-cp${loading ? ' is-loading' : ''}" data-creator="${esc(username)}" aria-busy="${loading}">
-    <header class="ws-cp-hero"><div class="ws-cp-identity">${avatar(shown, 'ws-cp-avatar')}<div class="ws-cp-name"><h3>${esc(shown.name)}</h3><p>${esc(headline)}</p><ul class="ws-cp-meta">${meta}</ul></div></div><div class="ws-cp-actions">${actions}<a class="ws-btn ws-primary" href="${esc(url)}" target="_blank" rel="noopener">View full portfolio${icon('external')}</a></div></header>
+    <header class="ws-cp-hero"><div class="ws-cp-cover" style="--hue:${Number(person.hue) || 220}" aria-hidden="true">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" decoding="async">` : ''}</div><div class="ws-cp-hero-row"><div class="ws-cp-identity">${avatar(shown, 'ws-cp-avatar')}<div class="ws-cp-name"><h3>${esc(shown.name)}</h3><p>${esc(headline)}</p><ul class="ws-cp-meta">${meta}</ul></div></div><div class="ws-cp-actions">${actions}<a class="ws-btn ws-primary" href="${esc(url)}" target="_blank" rel="noopener">View full portfolio${icon('external')}</a></div></div></header>
     ${privateNote}${failed}
-    <dl class="ws-cp-stats"><div><dt>Projects</dt><dd>${stat(page && projects.length)}</dd></div><div><dt>Followers</dt><dd>${stat(followers)}</dd></div><div><dt>Likes</dt><dd>${stat(page && sum(projects, 'likes'))}</dd></div><div><dt>Views</dt><dd>${stat(page && sum(projects, 'views'))}</dd></div></dl>
+    <dl class="ws-cp-stats">${[['folder', 'Projects', page && projects.length], ['users', 'Followers', followers], ['heart', 'Likes', page && sum(projects, 'likes')], ['eye', 'Views', page && sum(projects, 'views')]].map(([symbol, label, value]) => `<div><dt><span class="ws-cp-stat-icon" aria-hidden="true">${icon(symbol)}</span>${label}</dt><dd>${stat(value)}</dd></div>`).join('')}</dl>
     <div class="ws-cp-body"><section class="ws-cp-about"><h4>About</h4>${about}${skillList}${linkList}</section><section class="ws-cp-work"><div class="ws-cp-work-head"><h4>Recent work</h4>${projects.length > WORK_SHOWN ? `<a href="${esc(url)}#pf-work" target="_blank" rel="noopener">See all ${projects.length}${icon('arrow')}</a>` : ''}</div>${work}</section></div>
     <footer class="ws-cp-share"><label for="ws-cp-url">Portfolio link</label><div class="ws-cp-url"><input id="ws-cp-url" type="text" readonly value="${esc(url)}"><button class="ws-btn ws-soft" data-copy-link="${esc(url)}">${icon('link')}Copy link</button></div></footer>
   </article>`;

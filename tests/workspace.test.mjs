@@ -248,11 +248,12 @@ test('Explore opens on every creator portfolio in the visit’s order, with Vide
   addPeople([{ id: 'u1', name: 'Ana <Cruz>', role: 'Designer', username: 'ana', bio: 'Brand work', hue: 40, real: true }, { id: 'u2', name: 'Ben', role: 'Editor', username: 'ben', hue: 90, real: true }]);
   const state = { creatorIds: ['u1', 'u2'], portfolioOrder: ['u2', 'u1'], projects: [{ creator: 'u1', images: ['/assets/images/a.webp'], categories: ['Design'] }, { creator: 'u1', images: [], categories: ['Video'] }], feed: { query: '', category: 'Profiles', sort: 'for-you' }, bookmarks: [], likes: [], following: [] };
   const html = portfolioGrid(state);
-  assert.ok(html.indexOf('/portfolio/view/?u=ben') < html.indexOf('/portfolio/view/?u=ana'), 'random order is kept');
+  assert.ok(html.indexOf('data-person="u2"') < html.indexOf('data-person="u1"'), 'random order is kept');
+  assert.doesNotMatch(html, /<a /, 'a card opens the profile popup first, not the portfolio page');
   assert.match(html, /Ana &lt;Cruz&gt;/);
   assert.match(html, /<img src="\/assets\/images\/a\.webp"/);
   assert.match(html, /2 projects/);
-  assert.doesNotMatch(portfolioGrid({ ...state, feed: { ...state.feed, query: 'ana' } }), /u=ben/, 'search narrows portfolios');
+  assert.doesNotMatch(portfolioGrid({ ...state, feed: { ...state.feed, query: 'ana' } }), /data-person="u2"/, 'search narrows portfolios');
   const page = renderExplore(state);
   assert.match(page, /data-category="Profiles" aria-pressed="true"/);
   assert.match(page, /data-category="All"/);

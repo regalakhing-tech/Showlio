@@ -1,4 +1,4 @@
-const layouts = new Set(['classic', 'minimal', 'showcase', 'bento', 'gallery']);
+const layouts = new Set(['classic', 'minimal', 'showcase', 'bento', 'gallery', 'developer']);
 const workTypes = new Set(['website', 'app', 'product', 'design', 'video', 'other']);
 const linkFields = ['website', 'instagram', 'github', 'linkedin'];
 // brand: the name beside the logo, when it differs from the display name on the page.
@@ -10,7 +10,7 @@ const strings = value => Array.isArray(value) ? [...new Set(value.map(text).filt
 const timestamp = value => Number.isSafeInteger(value) && value >= 0 && value <= 8640000000000000 ? value : 0;
 const slugIsValid = value => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 80;
 
-function safeHttps(value) {
+export function safeHttps(value) {
   if (!value || /[\u0000-\u0020\u007f\\]/.test(value)) return false;
   try {
     const url = new URL(value);
@@ -68,6 +68,8 @@ export function normalizePortfolio(value, { draft = false } = {}) {
   profile.email = draft ? draftText(source.email) : safeEmail(text(source.email)) ? text(source.email) : '';
   for (const key of linkFields) profile[key] = draft ? draftText(source[key]) : safeHttps(text(source[key])) ? text(source[key]) : '';
   profile.skills = strings(source.skills);
+  // Extra social links (Facebook, X, YouTube…): HTTPS only, up to six; the page picks each icon from the address.
+  profile.links = strings(source.links).filter(url => url.length <= 500 && safeHttps(url)).slice(0, 6);
   const ids = new Set();
   const works = (Array.isArray(input.works) ? input.works : []).filter(item => item && typeof item === 'object' && !Array.isArray(item)).map((item, index) => {
     let id = text(item.id) || `work-${index + 1}`;

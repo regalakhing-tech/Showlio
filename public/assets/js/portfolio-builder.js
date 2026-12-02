@@ -1,7 +1,7 @@
-import { createPortfolio, normalizePortfolio, validateStep, portfolioProgress, visibleWorks, reorderWorks, createPublishedSnapshot, availabilityLabel, portfolioFromCreator, portfolioDraftFromCreator, mergeShowlioWorks, draftMatchesPublished } from './portfolio-model.js';
+import { createPortfolio, normalizePortfolio, safeHttps, validateStep, portfolioProgress, visibleWorks, reorderWorks, createPublishedSnapshot, availabilityLabel, portfolioFromCreator, portfolioDraftFromCreator, mergeShowlioWorks, draftMatchesPublished } from './portfolio-model.js';
 import { loadDraft, saveDraft, saveSnapshot, loadSnapshot } from './portfolio-store.js';
 import { renderPortfolio, renderWorkDetail, escapeHtml as esc } from './portfolio-render.js';
-import { renderProfile, renderAbout, renderWorks, renderStyle, renderPublish, renderWorkForm } from './portfolio-editor.js';
+import { renderProfile, renderAbout, renderWorks, renderStyle, renderPublish, renderWorkForm, templateThumb, typeRow } from './portfolio-editor.js';
 import { createQrSvg } from './portfolio-qr.js';
 import { publishPortfolio } from './portfolio-publish.js';
 import { slotHeaders, rememberSlot } from './session-slot.js';
@@ -13,7 +13,7 @@ const dialog = $('#pb-dialog');
 const steps = ['Profile', 'About & skills', 'Projects & products', 'Style', 'Publish'];
 const hashes = ['profile', 'about', 'work', 'style', 'publish'];
 const nextLabels = ['Continue to About', 'Add projects & products', 'Customize portfolio', 'Continue to Publish', 'Create portfolio'];
-const glyphs = { phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>' };
+const glyphs = { tablet: '<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/>', phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>', monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>' };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const i = name => `<svg class="pb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[name] || `<use href="/assets/workspace-icons.svg#${name}"/>`}</svg>`;
 const state = { portfolio: null, snapshot: null, livePublished: false, step: 0, device: 'desktop', mobilePreview: false, query: '', type: 'all', reorder: false, previewType: 'all', dirty: false };
@@ -198,7 +198,7 @@ function renderSidebar() {
   $('#pb-sidebar').innerHTML = `<h2>Build your portfolio</h2><nav class="pb-steps" aria-label="Portfolio steps"><span class="pb-step-indicator" aria-hidden="true"></span>${steps.map((label, index) => `<button type="button" class="pb-step ${index === state.step ? 'is-active' : ''} ${progress[index] && index < state.step ? 'is-complete' : ''}" data-step="${index}" ${index === state.step ? 'aria-current="step"' : ''}><span class="pb-step-num">${progress[index] && index < state.step ? i('check') : index + 1}</span><span class="pb-step-label">${label}</span></button>`).join('')}</nav><div class="pb-step-user">${p.profile.avatar ? `<img src="${esc(p.profile.avatar)}" alt="">` : `<span class="pb-step-user-avatar">${esc((p.profile.name || 'You').slice(0, 1))}</span>`}<div><strong>${esc(p.profile.name || 'Your portfolio')}</strong><small>${esc(p.profile.role || 'Your creative role')}</small></div></div><a class="pb-back-link" href="/app/">${i('arrow-left')} Back to Showlio</a>`;
 }
 function previewPane() {
-  return `<aside class="pb-preview-pane"><div class="pb-preview-toolbar"><h2>Your portfolio preview</h2><div class="pb-device-toggle" aria-label="Preview size" data-active="${state.device}"><button type="button" data-device="desktop" class="${state.device === 'desktop' ? 'is-active' : ''}" aria-pressed="${state.device === 'desktop'}">${i('monitor')} Desktop</button><button type="button" data-device="mobile" class="${state.device === 'mobile' ? 'is-active' : ''}" aria-pressed="${state.device === 'mobile'}">${i('phone')} Mobile</button></div></div><div class="pb-preview-surface ${state.device === 'mobile' ? 'is-mobile' : ''}" id="pb-preview-frame"><div class="pb-preview-page" id="pb-preview-site">${renderPortfolio(state.portfolio, { embedded: true, type: state.previewType })}</div></div><p class="pb-preview-note">${i('help')}Style changes apply to your whole portfolio.</p></aside>`;
+  return `<aside class="pb-preview-pane"><div class="pb-preview-toolbar"><h2>Your portfolio preview</h2><div class="pb-device-toggle" aria-label="Preview size" data-active="${state.device}"><button type="button" data-device="desktop" class="${state.device === 'desktop' ? 'is-active' : ''}" aria-pressed="${state.device === 'desktop'}">${i('monitor')}<span class="pb-device-label">Desktop</span></button><button type="button" data-device="tablet" class="${state.device === 'tablet' ? 'is-active' : ''}" aria-pressed="${state.device === 'tablet'}">${i('tablet')}<span class="pb-device-label">Tablet</span></button><button type="button" data-device="mobile" class="${state.device === 'mobile' ? 'is-active' : ''}" aria-pressed="${state.device === 'mobile'}">${i('phone')}<span class="pb-device-label">Mobile</span></button></div></div><div class="pb-preview-stage"><div class="pb-preview-device"><span class="pb-phone-island" aria-hidden="true"></span><div class="pb-preview-surface is-${state.device}" id="pb-preview-frame"><div class="pb-preview-page" id="pb-preview-site">${renderPortfolio(state.portfolio, { embedded: true, type: state.previewType })}</div></div></div></div><p class="pb-preview-note">${i('help')}Style changes apply to your whole portfolio.</p></aside>`;
 }
 function renderMain() {
   const search = document.activeElement?.id === 'pb-work-search' ? { start: document.activeElement.selectionStart, end: document.activeElement.selectionEnd } : null;
@@ -220,23 +220,69 @@ function render() {
   placeIndicator();
   document.title = `${steps[state.step]} — Portfolio builder — Showlio`;
 }
-function updatePreview() {
+// Style choices update in place: the six template miniatures stay, only the preview and the picked state change,
+// so switching templates, colours and backgrounds is instant instead of rebuilding seven pages.
+function applyStyle(key, value) {
+  state.portfolio.style[key] = value;
+  changed();
+  updatePreview();
+  const style = normalizePortfolio(state.portfolio).style;
+  for (const option of main.querySelectorAll('[data-style][data-style-value]')) {
+    const on = style[option.dataset.style] === option.dataset.styleValue;
+    option.classList.toggle('is-active', on);
+    option.setAttribute('aria-pressed', String(on));
+  }
+  for (const input of main.querySelectorAll('input[data-style="accent"]')) if (input !== document.activeElement) input.value = style.accent;
+  const type = main.querySelector('.pb-type-row');
+  if (type) type.innerHTML = typeRow(style.layout);
+  if (key !== 'layout') refreshThumbs();
+}
+// Colour and background show in the miniatures too; they are redrawn one at a time once you pause.
+let thumbTimer;
+function refreshThumbs() {
+  clearTimeout(thumbTimer);
+  thumbTimer = setTimeout(() => {
+    const pages = [...main.querySelectorAll('.pb-template-page[data-layout]')];
+    const next = () => { const page = pages.shift(); if (!page?.isConnected) return; page.innerHTML = templateThumb(state.portfolio, page.dataset.layout); (window.requestIdleCallback ?? requestAnimationFrame)(next); };
+    next();
+  }, 350);
+}
+// The new page is built off-screen and swapped in once its photos are decoded (at most 250 ms), so a style
+// change never flashes empty photo boxes. A newer change cancels an older one still waiting.
+let previewToken = 0;
+async function updatePreview() {
   const host = $('#pb-preview-site');
-  if (host) withPreservedFocus(host, () => { host.innerHTML = renderPortfolio(state.portfolio, { embedded: true, type: state.previewType }); });
+  if (!host) return;
+  const token = ++previewToken;
+  const next = document.createElement('div');
+  next.innerHTML = renderPortfolio(state.portfolio, { embedded: true, type: state.previewType });
+  const photos = [...next.querySelectorAll('img')].map(img => { img.loading = 'eager'; return img.decode().catch(() => {}); });
+  await Promise.race([Promise.all(photos), new Promise(done => setTimeout(done, 250))]);
+  if (token !== previewToken || !host.isConnected) return;
+  withPreservedFocus(host, () => host.replaceChildren(...next.childNodes));
   fitPreviews();
 }
-// The preview is laid out at a real screen width (1280px desktop, 390px phone) and scaled to the
-// space it has; template thumbnails work the same way at desktop width.
-const DEVICE_WIDTH = { desktop: 1280, mobile: 390 };
+// The preview is laid out at a real screen width and scaled to the space it has: desktop uses this
+// window's own width, so it matches the full Preview page on this screen; phone uses 390px.
+// Template thumbnails stay at 1280px.
+const DEVICE_WIDTH = { desktop: 1280, tablet: 768, mobile: 390 };
+const previewWidth = device => device === 'desktop' ? Math.max(1024, document.documentElement.clientWidth) : DEVICE_WIDTH[device] ?? DEVICE_WIDTH.mobile;
+// The device screen can change size without the editor changing (a device switch, fonts or photos arriving),
+// so the screen itself is watched too.
+const frameWatch = new ResizeObserver(() => fitPreviews());
+let watchedFrame = null;
 function fitPreviews() {
   const frame = $('#pb-preview-frame');
   const page = $('#pb-preview-site');
+  if (frame && frame !== watchedFrame) { frameWatch.disconnect(); frameWatch.observe(frame); watchedFrame = frame; }
   if (frame && page) {
-    const width = DEVICE_WIDTH[state.device] ?? DEVICE_WIDTH.desktop;
-    const scale = Math.min(1, frame.clientWidth / width);
+    const width = previewWidth(state.device);
+    // Device screens have no border, so their exact (fractional) width avoids a thin unfilled edge.
+    const scale = Math.min(1, frame.getBoundingClientRect().width / width);
     page.style.width = `${width}px`;
     page.style.transform = `scale(${scale})`;
-    frame.style.height = `${Math.ceil(page.offsetHeight * scale)}px`;
+    // Every device frame keeps its own screen size; the page scrolls inside it.
+    frame.style.height = '';
   }
   for (const thumb of document.querySelectorAll('.pb-template-thumb')) thumb.style.setProperty('--pb-thumb-scale', String(thumb.clientWidth / DEVICE_WIDTH.desktop));
 }
@@ -262,6 +308,15 @@ function showErrors(errors) {
   if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
   else { box.tabIndex = -1; box.focus(); }
 }
+// While the portfolio is published or saved, a calm full-screen loader shows the animated Showlio mark.
+function showPublishing(on) {
+  let veil = $('#pb-publishing');
+  if (!on) { if (veil) { veil.classList.remove('is-on'); setTimeout(() => { if (!veil.classList.contains('is-on')) veil.hidden = true; }, 260); } return; }
+  if (!veil) { veil = document.createElement('div'); veil.id = 'pb-publishing'; veil.className = 'pb-publishing'; veil.setAttribute('role', 'status'); veil.setAttribute('aria-live', 'polite'); document.body.append(veil); }
+  veil.innerHTML = `<div class="pb-publishing-card"><span class="pb-publishing-logo" aria-hidden="true"><i></i><i></i><img src="/assets/images/favicon.png" alt="" width="56" height="56"></span><strong>${account ? (state.livePublished ? 'Updating your portfolio' : 'Publishing your portfolio') : 'Saving your portfolio'}</strong><small>Putting your work, style and links together…</small><span class="pb-publishing-bar" aria-hidden="true"><span></span></span></div>`;
+  veil.hidden = false;
+  requestAnimationFrame(() => veil.classList.add('is-on'));
+}
 async function createPreview() {
   if (savingPreview) return;
   if (pendingImages) { notify('Wait for your image to finish processing, then try again.'); return; }
@@ -269,6 +324,8 @@ async function createPreview() {
   if (errors.length) { showErrors(errors); return; }
   savingPreview = true;
   renderFooter();
+  showPublishing(true);
+  const started = Date.now();
   try {
     const locallySaved = await persist();
     if (!locallySaved && !account) return;
@@ -278,9 +335,11 @@ async function createPreview() {
     try { state.snapshot = await saveSnapshot(snapshot); }
     catch (error) { if (!account) throw error; state.snapshot = published; }
     render();
+    await new Promise(done => setTimeout(done, Math.max(0, 900 - (Date.now() - started)))); // long enough to read, never a flash
+    showPublishing(false);
     await celebratePublish();
   } catch (error) { notify(error.message || 'Your portfolio could not be saved. Try again.'); }
-  finally { savingPreview = false; renderFooter(); }
+  finally { savingPreview = false; showPublishing(false); renderFooter(); }
 }
 
 // Publishing ends in Showlio's own popups: a short "it's live", then a QR code of the live
@@ -344,6 +403,18 @@ function openWork(id = '', type = 'website') {
   editWork = work ? structuredClone(work) : { id: `work-${crypto.randomUUID()}`, title: '', type, image: '', visible: true, skills: [] };
   openModal(work ? 'Edit your work' : 'Add work to your portfolio', renderWorkForm(editWork), 'Websites, apps, projects, and products — all in one place.');
 }
+// The work form's two steps: a title is needed before the details.
+function showWorkStep(step) {
+  const form = $('#pb-work-form');
+  if (!form) return;
+  if (step === 2 && !form.elements.title.value.trim()) { form.elements.title.setAttribute('aria-invalid', 'true'); form.elements.title.focus(); notify('Give your work a title first.'); return; }
+  form.elements.title.removeAttribute('aria-invalid');
+  form.dataset.step = String(step);
+  form.querySelectorAll('.pb-wizard li').forEach(item => item.toggleAttribute('aria-current', item.dataset.n === String(step)));
+  form.querySelector('[data-work-step-label]').textContent = String(step);
+  form.querySelector(`[data-work-step="${step}"] :is(input:not([type="file"]):not([readonly]), textarea:not([readonly]), select)`)?.focus({ preventScroll: true });
+  dialog.scrollTop = 0;
+}
 async function handleWorkImage(file) {
   const token = ++imageToken;
   const submit = $('#pb-work-form [type="submit"]');
@@ -356,6 +427,18 @@ async function handleWorkImage(file) {
     $('#pb-modal-feedback').textContent = 'Cover image ready.';
   } catch (error) { if (token === imageToken) notify(error.message); }
   finally { if (token === imageToken && submit?.isConnected) submit.disabled = false; }
+}
+function addLink() {
+  const input = $('#pb-link-input');
+  let value = input.value.trim();
+  if (!value) { input.focus(); return; }
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(value)) value = `https://${value}`; // "facebook.com/you" works too.
+  if (!safeHttps(value) || value.length > 500) { input.setAttribute('aria-invalid', 'true'); notify('Use a full HTTPS link, like https://facebook.com/you.'); input.focus(); return; }
+  const links = state.portfolio.profile.links ??= [];
+  if (links.length >= 6) { notify('You can add up to 6 links.'); return; }
+  if (!links.includes(value)) links.push(value);
+  changed(); renderMain();
+  $('#pb-link-input')?.focus();
 }
 function addSkill() {
   const input = $('#pb-skill-input');
@@ -415,7 +498,7 @@ document.addEventListener('input', event => {
   }
   if (target.dataset.style === 'accent') {
     const value = target.value.toLowerCase();
-    if (/^#[a-f0-9]{6}$/.test(value)) { state.portfolio.style.accent = value; changed(); updatePreview(); }
+    if (/^#[a-f0-9]{6}$/.test(value)) applyStyle('accent', value);
   }
 });
 document.addEventListener('change', async event => {
@@ -435,21 +518,22 @@ document.addEventListener('change', async event => {
     state.portfolio.style[target.dataset.style] = target.checked; changed(); updatePreview();
     if (target.dataset.style === 'showLogo' && $('#pb-logo-size')) $('#pb-logo-size').disabled = !target.checked;
   }
-  if (target.dataset.style === 'accent' && /^#[a-f0-9]{6}$/i.test(target.value)) renderMain();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Enter' && event.target.id === 'pb-skill-input') { event.preventDefault(); addSkill(); }
+  if (event.key === 'Enter' && event.target.id === 'pb-link-input') { event.preventDefault(); addLink(); }
   const open = event.key === 'Escape' && document.querySelector('.pb-menu:not([hidden])');
   if (open) {
     const opener = open.parentElement.querySelector('[aria-expanded]');
     event.preventDefault(); closeMenus(); opener?.focus();
   }
 });
-window.addEventListener('resize', () => placeIndicator());
+window.addEventListener('resize', () => { placeIndicator(); fitPreviews(); }); // The phone frame's size follows the window height.
 document.addEventListener('submit', event => {
   if (event.target.id !== 'pb-work-form') return;
   event.preventDefault();
   const form = event.target;
+  if (form.dataset.step === '1') { showWorkStep(2); return; } // Enter on the first step moves on instead of saving.
   const candidate = { ...editWork, title: form.elements.title.value.trim(), description: form.elements.description.value.trim(), type: form.elements.type.value, role: form.elements.role.value.trim(), url: form.elements.url.value.trim(), skills: [...new Set(form.elements.skills.value.split(',').map(value => value.trim()).filter(Boolean))], visible: form.elements.visible.checked };
   const errors = validateStep({ ...state.portfolio, works: [{ ...candidate, visible: true }] }, 2);
   if (errors.length) { notify(errors[0].message); return; }
@@ -471,6 +555,8 @@ document.addEventListener('click', async event => {
     toggle.dataset.active = state.device;
     toggle.querySelectorAll('[data-device]').forEach(item => { const on = item.dataset.device === state.device; item.classList.toggle('is-active', on); item.setAttribute('aria-pressed', String(on)); });
     $('#pb-preview-frame')?.classList.toggle('is-mobile', state.device === 'mobile');
+    $('#pb-preview-frame')?.classList.toggle('is-tablet', state.device === 'tablet');
+    $('#pb-preview-frame')?.classList.toggle('is-desktop', state.device === 'desktop');
     fitPreviews();
     return;
   }
@@ -484,9 +570,10 @@ document.addEventListener('click', async event => {
   if (target.dataset.confirmDelete) { state.portfolio.works = state.portfolio.works.filter(work => work.id !== target.dataset.confirmDelete); changed(); closeModal(); render(); notify('Work removed from the draft.'); return; }
   if (target.dataset.moveWork) { state.portfolio.works = reorderWorks(state.portfolio.works, target.dataset.workId, Number(target.dataset.moveWork)); changed(); renderMain(); return; }
   if (target.dataset.workFilter) { state.type = target.dataset.workFilter; renderMain(); animateEnter('filter'); return; }
+  if (target.dataset.removeLink) { state.portfolio.profile.links = (state.portfolio.profile.links ?? []).filter(url => url !== target.dataset.removeLink); changed(); renderMain(); return; }
   if (target.dataset.removeSkill) { state.portfolio.profile.skills = state.portfolio.profile.skills.filter(skill => skill !== target.dataset.removeSkill); changed(); renderMain(); return; }
   if (target.dataset.clearImage) { identityVersions[target.dataset.clearImage]++; state.portfolio.profile[target.dataset.clearImage] = ''; changed(); render(); return; }
-  if (target.dataset.style && target.dataset.styleValue) { state.portfolio.style[target.dataset.style] = target.dataset.styleValue; changed(); renderMain(); return; }
+  if (target.dataset.style && target.dataset.styleValue) { applyStyle(target.dataset.style, target.dataset.styleValue); return; }
   if (target.dataset.pfFilter) { state.previewType = target.dataset.pfFilter; updatePreview(); return; }
   if (target.dataset.pfWork) { openModal('Project details', `<div class="pb-modal-body">${renderWorkDetail(state.portfolio, target.dataset.pfWork)}</div>`); return; }
   if (target.dataset.shareTab) {
@@ -502,7 +589,10 @@ document.addEventListener('click', async event => {
   if (action === 'add-work') openWork();
   if (action === 'reorder') { state.reorder = !state.reorder; state.query = ''; state.type = 'all'; renderMain(); if (state.reorder) animateEnter('filter'); }
   if (action === 'add-skill') addSkill();
+  if (action === 'add-link') addLink();
   if (action === 'close-modal') closeModal();
+  if (action === 'work-next') showWorkStep(2);
+  if (action === 'work-back') showWorkStep(1);
   if (action === 'clear-work-image' && editWork) { imageToken++; editWork.image = ''; $('#pb-work-image-preview').innerHTML = `${i('camera')}<strong>Upload a cover image</strong><small>JPG, PNG or WebP · up to 5 MB</small>`; const input = $('#pb-work-image'); if (input) input.value = ''; const submit = $('#pb-work-form [type="submit"]'); if (submit) submit.disabled = false; }
   if (action === 'create-preview') await createPreview();
   if (action === 'share') showShare();

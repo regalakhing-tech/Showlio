@@ -45,6 +45,7 @@ html:has(body.workspace) { scrollbar-color: #c6d3ea #f4f8fb; }
 /* Portfolios tab: every member's page as a card, in a random order each visit. */
 .ws-folio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 18px; }
 .ws-folio { --hue: 220; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #e3eaf5; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; transition: border-color .3s, box-shadow .35s var(--ease-out), transform .35s var(--ease-out); animation: ws-fade .5s var(--ease-out) both; animation-delay: calc(min(var(--i), 6) * 50ms); }
+.ws-folio { width: 100%; padding: 0; font: inherit; text-align: left; cursor: pointer; }
 .ws-folio:hover { border-color: #c9d9f2; transform: translateY(-2px); box-shadow: 0 14px 28px -20px #1a3a6b80; }
 .ws-folio-cover { position: relative; display: block; height: 110px; background: linear-gradient(135deg, hsl(var(--hue) 70% 92%), hsl(calc(var(--hue) + 40) 70% 86%)); }
 .ws-folio-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease-out); }
@@ -135,19 +136,20 @@ html:has(body.workspace) { scrollbar-color: #c6d3ea #f4f8fb; }
 }
 
 /* Featured collection and creator rail */
-.ws-feature-card { position: relative; display: block; width: 100%; min-height: 156px; margin: 5px 0 8px; padding: 74px 16px 17px; overflow: hidden; isolation: isolate; border-radius: 14px; text-align: left; color: #fff; background: radial-gradient(90% 80% at 88% 8%, #b58aff 0%, transparent 60%), linear-gradient(135deg, #7a3cff, #3b4bff 70%, #2a2fd8); transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
-.ws-feature-card:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -18px #4a35e9b3; }
-.ws-feature-art { position: absolute; top: 18px; left: 16px; display: flex; align-items: center; }
-.ws-feature-art i { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: #fff; background: #ffffff24; box-shadow: inset 0 0 0 1px #ffffff45; }
-.ws-feature-art i:nth-child(2) { background: #fff; color: #5a35ef; }
-.ws-feature-art i + i { margin-left: 26px; }
-.ws-feature-art i + i::before { content: ""; position: absolute; right: 100%; top: 50%; width: 26px; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, #ffffffb3 0 5px, transparent 5px 9px); }
-.ws-feature-art .ws-icon { width: 18px; height: 18px; }
-.ws-feature-card:hover .ws-feature-art i + i::before { animation: ws-dash .7s linear infinite; }
-.ws-feature-card > strong { display: block; font-size: 20px; font-weight: 750; letter-spacing: -.4px; }
-.ws-feature-card > span:not(.ws-feature-art) { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: #eeeaff; }
-.ws-feature-card > b { position: absolute; right: 15px; bottom: 17px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #5a35ef; transition: transform .4s var(--ease-out); }
-.ws-feature-card:hover > b { transform: translateX(3px); }
+/* Featured collection: the biggest discipline, in its own colour. The whole card opens Explore on it. */
+.ws-feature-card { display: grid; gap: 10px; width: 100%; margin: 5px 0 8px; padding: 16px; border-radius: 14px; text-align: left; color: #fff; background: var(--disc, #5a35ef); transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
+.ws-feature-card:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -18px color-mix(in srgb, var(--disc, #5a35ef) 75%, transparent); }
+.ws-feature-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ws-feature-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--disc, #5a35ef); }
+.ws-feature-icon .ws-icon { width: 20px; height: 20px; }
+.ws-feature-badge { padding: 4px 10px; border-radius: 999px; background: #ffffff2e; font-size: 11px; font-weight: 600; }
+.ws-feature-card > strong { font-size: 20px; font-weight: 750; letter-spacing: -.4px; line-height: 1.2; }
+.ws-feature-meta { margin-top: -6px; color: #ffffffd9; font-size: 12.5px; }
+.ws-feature-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-feature-tools i { padding: 3px 9px; border-radius: 999px; background: #ffffff24; box-shadow: inset 0 0 0 1px #ffffff40; font-size: 11px; font-style: normal; font-weight: 500; white-space: nowrap; }
+.ws-feature-go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin-top: 4px; border-radius: 10px; background: #fff; color: var(--disc, #5a35ef); font-size: 13px; font-weight: 650; }
+.ws-feature-go .ws-icon { width: 16px; height: 16px; transition: transform .35s var(--ease-out); }
+.ws-feature-card:hover .ws-feature-go .ws-icon { transform: translateX(3px); }
 .ws-collection-row { width: calc(100% + 16px); margin: 0 -8px; padding: 8px; border-radius: 10px; transition: background-color .2s; }
 .ws-collection-row:hover { background: #f4f7fc; }
 .ws-collection-row img { transition: transform .5s var(--ease-out); }
@@ -248,3 +250,43 @@ html:has(body.workspace) { scrollbar-color: #c6d3ea #f4f8fb; }
 .ws-skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 13px; }
 .ws-skel-card { height: 300px; border-radius: 12px; }
 @keyframes ws-shimmer { to { background-position: -150% 0; } }
+
+/* Feed cards: the cover keeps the 16:9 shape covers are made in, so the whole picture shows, and the
+   summary stays two lines. Opening the project shows the full text. */
+.ws-project-open, .ws-project-open img { height: auto; }
+.ws-project-open { aspect-ratio: 16 / 9; }
+.ws-project-open img { height: 100%; object-fit: cover; object-position: center; }
+.ws-project-description { display: -webkit-box; min-height: 3em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ws-heading-actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.ws-refresh { width: 40px; min-width: 40px; padding: 0; }
+.ws-refresh.is-loading .ws-icon { animation: ws-spin .8s linear infinite; }
+@keyframes ws-spin { to { transform: rotate(360deg); } }
+/* Whole-photo covers: the picture is never cut; a blurred copy of it fills the space around it. */
+.ws-cover-fit { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #eef2f8; }
+.ws-cover-fit > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ws-cover-fit > .ws-cover-backdrop { object-fit: cover; filter: blur(18px) saturate(1.15); opacity: .65; scale: 1.25; }
+.ws-cover-fit > .ws-cover-photo { object-fit: contain; }
+/* Collection rows without a photo show the discipline icon. */
+.ws-collection-row .ws-collection-icon { display: grid; place-items: center; flex: none; width: 80px; height: 57px; border-radius: 10px; background: var(--disc-tint, #eef2f9); color: var(--disc, #1f6bff); }
+.ws-collection-icon .ws-icon { width: 22px; height: 22px; }
+.ws-collection-row img { object-fit: cover; }
+/* Explore collections window: one card per discipline, with its own photo, counts and top tools. */
+.ws-coll-intro { margin: -4px 0 18px; color: #6d7d9e; }
+.ws-coll-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.ws-coll-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #e5ebf4; border-radius: 16px; background: #fff; text-align: left; transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .2s; }
+.ws-coll-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--disc) 35%, #e5ebf4); box-shadow: 0 18px 32px -22px color-mix(in srgb, var(--disc) 70%, transparent); }
+.ws-coll-cover { display: grid; place-items: center; aspect-ratio: 16 / 8; overflow: hidden; background: var(--disc-tint); color: var(--disc); }
+.ws-coll-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out); }
+.ws-coll-card:hover .ws-coll-cover img { transform: scale(1.05); }
+.ws-coll-cover > .ws-icon { width: 34px; height: 34px; }
+.ws-coll-body { position: relative; display: grid; gap: 4px; padding: 26px 16px 16px; }
+.ws-coll-icon { position: absolute; top: -20px; left: 16px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--disc); color: #fff; box-shadow: 0 0 0 3px #fff; }
+.ws-coll-icon .ws-icon { width: 19px; height: 19px; }
+.ws-coll-body strong { color: #0b1338; font-size: 15px; font-weight: 650; }
+.ws-coll-body small { color: #6d7d9e; font-size: 12px; }
+.ws-coll-tools { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.ws-coll-tools i { padding: 2px 8px; border-radius: 999px; background: var(--disc-tint); color: color-mix(in srgb, var(--disc) 70%, #0b1338); font-size: 11px; font-style: normal; font-weight: 550; }
+.ws-coll-go { position: absolute; right: 14px; bottom: 16px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--disc-tint); color: var(--disc); transition: transform .3s var(--ease-out); }
+.ws-coll-go .ws-icon { width: 15px; height: 15px; }
+.ws-coll-card:hover .ws-coll-go { transform: translateX(3px); }
+.ws-coll-card:has(.ws-coll-tools) .ws-coll-body { padding-right: 52px; }

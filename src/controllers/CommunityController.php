@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Portfolio page templates: Studio, Editorial, Spotlight, Bento and Gallery on screen.
-const PORTFOLIO_TEMPLATES = ['classic', 'minimal', 'showcase', 'bento', 'gallery'];
+const PORTFOLIO_TEMPLATES = ['classic', 'minimal', 'showcase', 'bento', 'gallery', 'developer'];
 
 // /api/feed, /api/projects and /api/creators handlers: the Explore feed,
 // posting and deleting projects, likes, saves, views and follows. Every call
