@@ -32,6 +32,18 @@
       "destination": "/copy/index.html"
     },
     {
+      "source": "/about/",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/features/",
+      "destination": "/features/index.html"
+    },
+    {
+      "source": "/explore/",
+      "destination": "/explore/index.html"
+    },
+    {
       "source": "/api",
       "destination": "/api/index.php"
     },
@@ -64,6 +76,21 @@
     {
       "source": "/copy",
       "destination": "/copy/",
+      "permanent": true
+    },
+    {
+      "source": "/explore",
+      "destination": "/explore/",
+      "permanent": true
+    },
+    {
+      "source": "/features",
+      "destination": "/features/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about/",
       "permanent": true
     }
   ],

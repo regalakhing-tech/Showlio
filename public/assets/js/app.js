@@ -1,5 +1,6 @@
 import { creators, projects, stories, imagePath, thumbPath, creatorById } from './community.js';
 import { initMotion, staggerIn, flip, prefersReducedMotion } from './motion.js';
+import { information } from './site-info.js';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -139,15 +140,6 @@ function showProject(id) {
   if (!project) return;
   openDialog(`<img class="project-modal-image" src="${imagePath(project.image)}" alt="${project.title}" width="600" height="400"><p class="eyebrow">${project.category.toUpperCase()} · SAMPLE PROJECT</p><h2 id="dialog-title">${project.title}</h2><p class="dialog-role">A creative project by ${project.author}</p><p class="dialog-description">${project.detail}</p><div class="skill-tags dialog-skills">${project.tags.map((tag) => `<span>${tag}</span>`).join('')}</div><button class="button button-primary" data-dialog-creator="${project.creator}">Meet the creator ${icon('arrow')}</button>`);
 }
-const information = {
-  help: ['A little help to get started.', 'Explore sample creators, browse their projects, or try creating a local profile preview. The live community and account tools are coming next.'],
-  privacy: ['Your privacy matters.', 'This design preview does not create accounts or send profile entries to a server. Likes and saved projects stay in this browser. Published profiles and privacy settings will be available when the community launches.'],
-  terms: ['Made for thoughtful creators.', 'You are exploring a design preview. Sample profiles, projects, stories, and statistics are illustrative. The complete terms for the live community will be available before registration opens.'],
-  guidelines: ['Create. Share. Be kind.', 'Share work you own or have permission to share. Credit collaborators, describe your contribution honestly, respect other creators, and keep personal information private.'],
-  report: ['Help keep the community welcoming.', 'Reporting will be available on live profiles and projects when the community launches. The profiles shown here are fictional examples with generated imagery.'],
-  contact: ['Let’s create something good.', 'Showlio is under development. Official contact details will be published here when the community opens. For now, explore the design and try your profile preview.'],
-  social: ['Our community is coming together.', 'Official Showlio social channels will appear here at launch. For now, discover the sample creators and imagine what you could build together.'],
-};
 function showInformation(key) {
   const [title, copy] = information[key] ?? information.help;
   openDialog(`<p class="eyebrow">SHOWLIO COMMUNITY</p><h2 id="dialog-title">${title}</h2><p class="dialog-description">${copy}</p><button class="button button-primary" data-dialog-close>Keep Exploring ${icon('arrow')}</button>`);

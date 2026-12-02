@@ -124,7 +124,8 @@ function initHeader() {
   nav.classList.add('has-indicator');
 
   // Sections without their own nav item belong to the closest preceding one.
-  const sections = [['home', '#home'], ['features', '#features'], ['explore', '#explore'], ['profile-studio', '#explore'], ['projects', '#explore'], ['community', '#community']]
+  // The menu now links to separate pages, so on the home page Home stays the active item.
+  const sections = [['home', '/']]
     .map(([id, href]) => ({ element: document.getElementById(id), href }))
     .filter(({ element }) => element);
   let activeHref = null;

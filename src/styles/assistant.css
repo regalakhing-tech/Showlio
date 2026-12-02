@@ -9,7 +9,6 @@
 .assistant p, .assistant h2, .assistant h3, .assistant ul { margin: 0; padding: 0; }
 .assistant-icon { display: block; flex-shrink: 0; width: 20px; height: 20px; }
 .assistant-launcher { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); gap: 10px; height: 52px; padding: 0 19px !important; border: 1px solid #ffffff38 !important; border-radius: 17px !important; background: var(--assistant-blue) !important; color: #fff !important; font-size: 13px !important; font-weight: 600 !important; box-shadow: 0 8px 22px #3038c42b, inset 0 1px 0 #ffffff20; transition: transform .2s, background .2s, box-shadow .2s; }
-.assistant--landing .assistant-launcher { right: max(90px, calc(env(safe-area-inset-right) + 66px)); }
 .assistant-launcher:hover { background: #292fdf !important; transform: translateY(-2px); box-shadow: 0 12px 26px #3038c43b; }
 .assistant-launcher:active { transform: translateY(0); }
 .assistant-launcher .assistant-icon { width: 23px; height: 23px; }
@@ -92,7 +91,6 @@
 @keyframes assistant-dot { 0%, 65%, 100% { opacity: .4; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
 @media (max-width: 600px) {
   .assistant-launcher { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); height: 48px; padding-inline: 15px !important; border-radius: 15px !important; font-size: 12px !important; }
-  .assistant--landing .assistant-launcher { right: max(78px, calc(env(safe-area-inset-right) + 62px)); }
   .assistant.is-open .assistant-launcher { visibility: hidden; }
   .assistant-panel { right: 0; bottom: var(--assistant-keyboard-offset); width: 100%; height: min(650px, calc(var(--assistant-viewport-height) - 12px)); min-height: 0; max-height: calc(var(--assistant-viewport-height) - 12px); border-right: 0; border-bottom: 0; border-left: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 60px #10184d26; transform-origin: bottom center; }
   .assistant-header { min-height: 76px; padding-top: 16px; padding-bottom: 15px; }
@@ -135,3 +133,13 @@
 .assistant-person:hover .assistant-person-go { background: var(--assistant-blue); color: #fff; }
 .assistant-loading-mark img { display: block; width: 18px; height: 18px; animation: assistant-bob 1.4s ease-in-out infinite; }
 @keyframes assistant-bob { 50% { transform: translateY(-3px); } }
+
+/* Phones: the launcher is a compact round button with the Showlio mark, so it never covers the page. */
+@media (max-width: 600px) {
+  .assistant-launcher { width: 54px; height: 54px; gap: 0; padding: 0 !important; border-radius: 50% !important; }
+  .assistant-launcher > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .assistant-launcher .assistant-brand { width: 36px; height: 36px; border-radius: 12px; }
+}
+/* The chat button keeps the bottom-right corner on every page; the home page's back-to-top button stacks above it. */
+body:has(> .assistant) .scroll-top { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px); }
+@media (max-width: 600px) { body:has(> .assistant) .scroll-top { right: max(19px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 66px); } }
