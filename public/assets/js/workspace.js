@@ -398,6 +398,22 @@ async function deleteComment(commentId) {
 }
 // Signing out of a tab leaves other tabs signed in. When another open tab still uses this
 // account, this tab only lets go of it; the last tab using it really signs it out.
+// The account window: who is signed in in this tab, then a short menu. Signing out asks first.
+function showAccount() {
+  const profile = state.profile;
+  const row = (id, symbol, title, note, tone = '') => `<button class="ws-acct-row ${tone}" id="${id}"><span class="ws-acct-icon">${icon(symbol)}</span><span class="ws-acct-text"><strong>${title}</strong><small>${note}</small></span>${icon('chevron')}</button>`;
+  const available = state.preferences.showAvailability && profile.availability === 'available';
+  const modal = openModal('Your account', `<div class="ws-acct">
+    <div class="ws-acct-card"><span class="ws-acct-cover" aria-hidden="true">${profile.cover ? `<img src="${esc(profile.cover)}" alt="" loading="lazy">` : ''}</span><div class="ws-acct-who">${avatar(profile, 'ws-acct-avatar')}<div><h3>${esc(profile.name)}</h3><p>@${esc(profile.username)} · ${esc(profile.email)}</p>${available ? '<span class="ws-acct-badge"><i></i>Open to collaborate</span>' : ''}</div></div></div>
+    <div class="ws-acct-menu">${row('ws-acct-profile', 'user', 'View my profile', 'See your profile the way others do')}${row('ws-account-settings', 'settings', 'Account settings', 'Profile, password, privacy and notifications')}${row('ws-switch-account', 'users', 'Use another account', 'Sign in to a different account in this tab')}${row('ws-sign-out', 'logout', 'Sign out', 'Your other tabs stay signed in', 'is-danger')}</div>
+  </div>`);
+  modal.querySelector('#ws-acct-profile').addEventListener('click', () => showPerson('self'));
+  modal.querySelector('#ws-account-settings').addEventListener('click', () => { closeModal(); navigate('settings'); });
+  modal.querySelector('#ws-switch-account').addEventListener('click', () => { forgetSlot(); location.assign('/auth/#sign-in'); });
+  modal.querySelector('#ws-sign-out').addEventListener('click', async () => {
+    if (await confirmAction({ title: 'Sign out of Showlio?', text: 'You will need to sign in again in this tab. Your other tabs stay signed in.', confirmText: 'Sign out', glyph: 'logout' })) signOut();
+  });
+}
 async function signOut() {
   const slot = currentSlot();
   if (!(await sessionUsedElsewhere(slot))) {
@@ -675,7 +691,7 @@ document.addEventListener('click',event=>{
   if(action==='chat-details'){chat.details=!chat.details;renderView();}
   if(action==='send-like'){const form=button.closest('form');if(form)sendMessage(form,true);}
   if(action==='toggle-active-status')actions.updatePreference('showActiveStatus',state.preferences.showActiveStatus===false);
-  if(action==='account'){const modal=openModal('Your workspace',`<div class="ws-modal-person">${avatar(state.profile)}<div><h3>${esc(state.profile.name)}</h3><p>${esc(state.profile.email)}</p></div></div><div class="ws-modal-actions"><button class="ws-btn ws-soft" id="ws-account-settings">${icon('settings')} Account settings</button><button class="ws-btn ws-outline" id="ws-switch-account">${icon('users')} Use another account</button><button class="ws-btn ws-outline" id="ws-sign-out">${icon('logout')} Sign out</button></div><p class="ws-modal-note">Both only affect this tab: your other tabs stay signed in to their accounts.</p>`);modal.querySelector('#ws-account-settings').addEventListener('click',()=>{closeModal();navigate('settings');});modal.querySelector('#ws-switch-account').addEventListener('click',()=>{forgetSlot();location.assign('/auth/#sign-in');});modal.querySelector('#ws-sign-out').addEventListener('click',()=>signOut());}
+  if(action==='account')showAccount();
 });
 window.addEventListener('hashchange',()=>{state.page=['explore','notifications','messages','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'explore';render();window.scrollTo({top:0,behavior:'instant'});if(state.page==='messages')pollMessages();});
 state.page=['explore','notifications','messages','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'explore';
