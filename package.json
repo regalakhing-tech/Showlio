@@ -28,6 +28,6 @@
   "dependencies": {
     "canvas-confetti": "1.9.4",
     "qrcode-generator": "2.0.4",
-    "sweetalert2": "11.26.25"
+    "sweetalert2": "11.26.26"
   }
 }
